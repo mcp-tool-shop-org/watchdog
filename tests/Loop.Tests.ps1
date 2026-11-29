@@ -346,7 +346,7 @@ Describe 'Invoke-WatchdogLoop' {
       }
       $log = Get-Content $script:T.Kill -Raw
       $log | Should -Match 'heartbeat write skipped \(.+?\) — loop continues'
-      $log | Should -Match 'cannot access the file'
+      $log | Should -Match 'Access to the path.*denied|cannot access the file'
       $log | Should -Not -Match 'heartbeat write skipped \(file locked\)'
       $log | Should -Match 'watchdog stopped \(clean'
     }
@@ -368,6 +368,54 @@ Describe 'Invoke-WatchdogLoop' {
       $log | Should -Match 'heartbeat write skipped \(Disk full\) — loop continues'
       $log | Should -Not -Match 'second line detail'
       $log | Should -Match 'watchdog stopped \(clean'
+    }
+  }
+
+  It 'writes a valid UTC heartbeat atomically and leaves no leftover .tmp.* file' {
+    InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
+      param($Root)
+      $paths = Get-WatchdogPaths -Root $Root
+      Write-LoopHeartbeat -HeartbeatPath $paths.Heartbeat -KillLogPath $paths.Kill
+      Test-Path -LiteralPath $paths.Heartbeat | Should -BeTrue
+      $s = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec 15
+      $s.State | Should -Be 'RUNNING'
+      $s.Source | Should -Be 'content'
+
+      '2020-01-01T00:00:00.000Z' | Set-Content -LiteralPath $paths.Heartbeat
+      'stale-tmp' | Set-Content -LiteralPath "$($paths.Heartbeat).tmp.$PID"
+      Write-LoopHeartbeat -HeartbeatPath $paths.Heartbeat -KillLogPath $paths.Kill
+      $txt = (Get-Content -LiteralPath $paths.Heartbeat -Raw).Trim()
+      $txt | Should -Match '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+      $txt | Should -Not -Be '2020-01-01T00:00:00.000Z'
+      @(Get-ChildItem -LiteralPath $Root -Filter '*.tmp.*').Count | Should -Be 0
+      Test-Path -LiteralPath $paths.Kill | Should -BeFalse
+    }
+  }
+
+  It 'cleans up its temp file in finally when File::Move fails and the loop carries on' {
+    InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
+      param($Root)
+      $script:T = Get-WatchdogPaths -Root $Root
+      function script:nvidia-smi { '50, 100.0, 10000' }
+      Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
+      Mock Get-Process { @() }
+      Mock Start-Sleep { New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null }
+      $cfg = [pscustomobject]@{ Root = $Root; Targets = @(); IntervalSec = 2; RamKillPct = 90; VramKillMiB = 31200; TempKillC = 87; BreachSamples = 3; WslDistro = 'Ubuntu'; WslKillPattern = '' }
+      'locked-before-loop' | Set-Content -LiteralPath $script:T.Heartbeat
+      'leftover' | Set-Content -LiteralPath "$($script:T.Heartbeat).tmp.$PID"
+      $lock = [System.IO.File]::Open($script:T.Heartbeat, 'Open', 'ReadWrite', 'None')
+      try {
+        Invoke-WatchdogLoop -Config $cfg
+      } finally {
+        $lock.Dispose()
+      }
+      @(Get-ChildItem -LiteralPath $Root -Filter '*.tmp.*').Count | Should -Be 0
+      (Get-Content -LiteralPath $script:T.Heartbeat -Raw).Trim() | Should -Be 'locked-before-loop'
+      (Get-Content $script:T.Csv)[-1] | Should -Match ',50,100\.0,10000,50,32,,ok$'
+      $log = Get-Content $script:T.Kill -Raw
+      $log | Should -Match 'heartbeat write skipped \(.+?\) — loop continues'
+      $log | Should -Match 'watchdog stopped \(clean, STOP file\)'
+      Test-Path $script:T.Dead | Should -BeFalse
     }
   }
 

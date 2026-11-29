@@ -21,24 +21,36 @@
 function Write-LoopHeartbeat {
   # A locked heartbeat must not kill the loop. status/Get-Content racing this
   # write is how we got five silent deaths in one sitting (2026-08-25).
+  # Stage the timestamp in a sibling temp file and replace via File::Move so
+  # concurrent readers never observe an in-place 0-byte truncation.
   param(
     [Parameter(Mandatory)][string]$HeartbeatPath,
     [Parameter(Mandatory)][string]$KillLogPath
   )
+  $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($HeartbeatPath)
+  $tmp = "$full.tmp.$PID"
   $hbOk = $false
   $hbErr = ''
   foreach ($i in 1..3) {
     try {
-      Get-WatchdogTimestamp | Set-Content $HeartbeatPath -ErrorAction Stop
+      Get-WatchdogTimestamp | Set-Content -LiteralPath $tmp -ErrorAction Stop
+      [System.IO.File]::Move($tmp, $full, $true)
       $hbOk = $true
       break
     } catch {
-      $hbErr = ($_.Exception.Message -split "`r?`n")[0].Trim()
+      $ex = if ($_.Exception -is [System.Management.Automation.MethodInvocationException] -and $_.Exception.InnerException) {
+        $_.Exception.InnerException
+      } else {
+        $_.Exception
+      }
+      $hbErr = ($ex.Message -split "`r?`n")[0].Trim()
       Start-Sleep -Milliseconds 40
+    } finally {
+      Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
     }
   }
   if (-not $hbOk) {
-    "$(Get-WatchdogTimestamp)  heartbeat write skipped ($hbErr) — loop continues" | Add-Content $KillLogPath
+    "$(Get-WatchdogTimestamp)  heartbeat write skipped ($hbErr) — loop continues" | Add-Content -LiteralPath $KillLogPath
   }
 }
 
