@@ -93,6 +93,77 @@ Describe 'Invoke-WatchdogPoll (W-03)' {
     $r.cause | Should -Be 'System.IO.IOException'
     $LASTEXITCODE | Should -Be 1
   }
+
+  It 'never sees an empty heartbeat while Write-LoopHeartbeat runs concurrently' {
+    $root = Get-WatchdogTestDir ('poll-atomic-' + [guid]::NewGuid().ToString('N'))
+    $cfgPath = New-WatchdogTestConfig -Root $root
+    $paths = Get-WatchdogPaths -Root $root
+    Get-WatchdogTimestamp | Set-Content -LiteralPath $paths.Heartbeat
+
+    $writerStarted = [System.Threading.ManualResetEventSlim]::new($false)
+    $stopEvent = [System.Threading.ManualResetEventSlim]::new($false)
+    $ps = [powershell]::Create()
+    $modManifest = Join-Path $script:WatchdogModule 'Watchdog.psd1'
+    [void]$ps.AddScript({
+      param($ModPath, $HbPath, $KillPath, $Started, $Stop)
+      Import-Module -Force $ModPath
+      Import-Module Pester -MinimumVersion 5.5.0
+      InModuleScope Watchdog -Parameters @{ Hb = $HbPath; Kill = $KillPath; Started = $Started; Stop = $Stop } {
+        param($Hb, $Kill, $Started, $Stop)
+        $Started.Set()
+        while (-not $Stop.IsSet) {
+          Write-LoopHeartbeat -HeartbeatPath $Hb -KillLogPath $Kill
+        }
+      }
+    }).AddArgument($modManifest).AddArgument($paths.Heartbeat).AddArgument($paths.Kill).AddArgument($writerStarted).AddArgument($stopEvent)
+
+    $async = $ps.BeginInvoke()
+    $polls = 0
+    $emptyReads = 0
+    $partialReads = 0
+    $nonRunningPolls = 0
+    try {
+      $writerStarted.Wait(5000) | Should -BeTrue
+      $deadline = [DateTime]::UtcNow.AddSeconds(3)
+      while ($polls -lt 30 -and [DateTime]::UtcNow -lt $deadline) {
+        for ($r = 0; $r -lt 25; $r++) {
+          try {
+            $fs = [System.IO.File]::Open($paths.Heartbeat, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]'ReadWrite, Delete')
+            try {
+              $sr = [System.IO.StreamReader]::new($fs)
+              try { $raw = $sr.ReadToEnd() } finally { $sr.Dispose() }
+            } finally { $fs.Dispose() }
+            $txt = if ($null -eq $raw) { '' } else { $raw.Trim() }
+            if ($txt -eq '') {
+              $emptyReads++
+            } elseif ($txt -notmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$') {
+              $partialReads++
+            }
+          } catch [System.IO.IOException], [System.UnauthorizedAccessException] {
+          }
+        }
+        $hb = Invoke-WatchdogPoll -ConfigPath $cfgPath
+        $polls++
+        if ($hb.State -ne 'RUNNING') { $nonRunningPolls++ }
+      }
+    } finally {
+      $stopEvent.Set()
+      if ($null -ne $async) {
+        [void]$async.AsyncWaitHandle.WaitOne(5000)
+        $ps.EndInvoke($async)
+      }
+      $ps.Dispose()
+      $stopEvent.Dispose()
+      $writerStarted.Dispose()
+    }
+
+    $polls | Should -BeGreaterThan 0
+    $emptyReads | Should -Be 0
+    $partialReads | Should -Be 0
+    $nonRunningPolls | Should -Be 0
+    Test-Path -LiteralPath $paths.Dead | Should -BeFalse
+    @(Get-ChildItem -LiteralPath $root -Filter '*.tmp.*').Count | Should -Be 0
+  }
 }
 
 Describe 'Start-Watchdog consent' {
