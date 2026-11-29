@@ -1,4 +1,4 @@
-﻿# OVERWATCH WATCHDOG — mimics the WSL2 guardian: it ACTS, not just logs. Samples system RAM / VRAM / GPU temp and,
+# OVERWATCH WATCHDOG — mimics the WSL2 guardian: it ACTS, not just logs. Samples system RAM / VRAM / GPU temp and,
 # if any HARD ceiling is breached for $BreachSamples consecutive samples, KILLS the guarded AI interpreters (and only
 # those — never other python) plus any matching WSL training process, to ABORT the run before it pages the host or
 # overheats. Logs every sample to _watchdog_log.csv; writes _watchdog_KILL.log + the _watchdog_TRIPPED sentinel on an

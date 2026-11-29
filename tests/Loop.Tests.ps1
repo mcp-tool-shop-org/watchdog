@@ -1,4 +1,4 @@
-﻿BeforeAll {
+BeforeAll {
   . (Join-Path $PSScriptRoot 'Helpers.ps1')
   Import-Module (Join-Path $script:WatchdogModule 'Watchdog.psd1') -Force
 }
