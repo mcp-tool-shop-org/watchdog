@@ -32,7 +32,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "0f7243262fa7fa72b45f9f4eacc4e4710bc0539a9e6f5c510dd06bba886e8dda",
+          "hash": "d03638b3bda44f8a7d9cdf7191a0b66c3c3557c5523a6fff4c4c6dd10175b7e4",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -59,19 +59,19 @@
       "externals": 0,
       "files": [
         {
-          "hash": "d9ff6d4cc9a8454dd35f1c5c65f5eefcabb5e5fabf5d0fecef0db6fe79adb879",
+          "hash": "3fca67c8240c88f4e56a2d8772b4c41b1850c735a6da781247037e55f43968b1",
           "path": "docs/compensators.md"
         },
         {
-          "hash": "847eeedf1f4994ae2d031cdb58f7c622deedab8231cb4da4431bfda51d4ec7c2",
+          "hash": "ebd019b32198e3638609d763088e3f3b102c45e25ed1580cde13c3a3a271b9c7",
           "path": "docs/incidents.md"
         },
         {
-          "hash": "bcc34f3dbb287da84370ae93e17786938959a88319b30c7145b71e8b7f5b99ef",
+          "hash": "85f2612f9cb171ac1be942553ff9c316079a4c0512af29d2d758d42dafebb864",
           "path": "docs/open-decisions.md"
         },
         {
-          "hash": "bc5e1d44f95d4a61b3e2529fc8e49d5f9c60c3fde86e5b1d8e254b6f1758ffa3",
+          "hash": "452442b2bcba3f10a7582d303f2dc49587b696eaed0eb93f6710b041dfec8513",
           "path": "docs/workflow-standards.md"
         }
       ],
@@ -141,15 +141,19 @@
           "path": ".gitignore"
         },
         {
-          "hash": "312d80120b24cbbbfcd0f2c10eac53043b0597e1a2a6d53cdde37b445204960e",
+          "hash": "300279c27bce18608b4852c6d898d12b9b1f80fa68f7b93f0aecda8a58ecc4e0",
           "path": ".polyglot-pins.json"
         },
         {
-          "hash": "6cef18361a3415984edc0cfa529e163accb40ab614857e59d8a85c1512d9671a",
+          "hash": "4003788ab0f77ab9af9bae763e38194b537de351e6d1a4a6b8fc0d4215b7cd71",
+          "path": ".polyglot-terms.json"
+        },
+        {
+          "hash": "593f08c2e5a6110e8096dade598e134e4942fbcac712f328b111844b70dfe5a0",
           "path": "CHANGELOG.md"
         },
         {
-          "hash": "02e13715e7283153c224740c1f620038636efcdf6e1f494eead4bf4c92c386d7",
+          "hash": "fbc203cfcda6273c5f0510d28c7e82dfc9736a8182a98f00a99a5b9da9262d00",
           "path": "HANDBOOK.md"
         },
         {
@@ -157,35 +161,35 @@
           "path": "LICENSE"
         },
         {
-          "hash": "ad182556ba2398dca7525dd5f35f1ac0906c2faf33a40fabad8040b48a7ffbf1",
+          "hash": "76c76a33a1ae84593bb9e179579ccaa629acedf9ea8453a64c556ef37f0fe76c",
           "path": "README.es.md"
         },
         {
-          "hash": "ed34862a0a4b9e476222d50b6795115f0c80df848371e64d0d16bcbca9242ccc",
+          "hash": "f5d87aabaa7a4aeec51a29afc634482fb0322049c3b02de3f59773eec72731fc",
           "path": "README.fr.md"
         },
         {
-          "hash": "41f52601db9e89ab8b160454d6ccf455a4c343d2fb664d4e79bf37680f002a99",
+          "hash": "d19c6453313f630ec2d24d7243af55f0db0d12273f35aa6f87dc614b15412d3a",
           "path": "README.hi.md"
         },
         {
-          "hash": "42765503bc381fd4052f0bee7ed78863b924f167cc34c94bdc0390c76aefec66",
+          "hash": "b4c3ac0cc37208487ec8e5766f3dc87e8e24e638b00c417551b7422d0cb8900f",
           "path": "README.it.md"
         },
         {
-          "hash": "83d3b23f47571e24fd827a219f4018873aa6a4f98ed1bc24a4e412e8c991e125",
+          "hash": "e81884ee52626f32fca67f8f3cc7d43458cb52ac65397ddf99c7276916f4dc0d",
           "path": "README.ja.md"
         },
         {
-          "hash": "3b98d718fcea6a2fa659cbff779f47f398a7e38d0fbafbadc3cbcd4d59a1753f",
+          "hash": "67127c93f5823af94bf2adde4ab56eb4b66af60da102dbccd76f0c9cb5422c69",
           "path": "README.md"
         },
         {
-          "hash": "938d45986677ec77b69dff87245a30bb170635f8e6152bab47bd63c0abae80d1",
+          "hash": "53f39b0a7ef3771cab1bfc7008ebe27a2fce3f43fd01173b05b1a6597e25b1cf",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "c703797874da0a803a1e9eb8a5d49c834f921898998fdd5c704a6757678a9e8c",
+          "hash": "32bd4e928d30c2bad1bf203e7f1184986fe3ae2c8f0f19f1bbf235681dd2cd77",
           "path": "README.zh.md"
         },
         {
@@ -197,7 +201,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "517da6f07216aca68d9fa282da47b6c3b889ee77b6afa1c74470415955de1f5d",
+          "hash": "f6dbde9d85601f769533820926a09048902c282ff0041e4f03d983958473b03d",
           "path": "SHIP_GATE.md"
         },
         {
@@ -233,6 +237,58 @@
       "files": [
         {
           "hash": "4164789792cfdb93ced09dc2ed939b8611654d2a605dff0828e1eceaea7c07e7",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "site/astro.config.mjs"
         },
         {
@@ -244,12 +300,44 @@
           "path": "site/package.json"
         },
         {
-          "hash": "20e07b41a00fe73cd6e57f4eb1295fe403536d302743bea3349792e79f071c44",
+          "hash": "624177e678694e18686421b07b77f627e291ae3c12a0feec996fa04a8d09a6ab",
           "path": "site/src/assets/logo.png"
         },
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "site/src/content.config.ts"
         },
         {
@@ -261,15 +349,15 @@
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
-          "hash": "125fc17edda495b2116d3c2d9538276932d0e59cd3a7eeee6bbd35e19626933d",
+          "hash": "d66723b04a6f5701208576d1df5c98b2c87a53e3297788b58367dc495244a3b0",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "13315ea3099078373351fc04fea33f11c8991a28cdf9859eb2d39414888f3bf5",
+          "hash": "3c26cdb04eccab3560a3f1c4879e816e7332648bc78fee1c8683d763d38af752",
           "path": "site/src/content/docs/handbook/operations.md"
         },
         {
-          "hash": "6a21a3f3a79e2113808b7101f10d24c166c8579b5bebd71bcf69724714c686ae",
+          "hash": "0875fb1c466fbe5cb2164d8b419214d3e827ef125677b4403f65577b1be4634a",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -282,6 +370,92 @@
         },
         {
           "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "site/src/styles/global.css",
             "site/src/site-config.ts"
@@ -290,11 +464,38 @@
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/pages/index.astro"
         },
         {
           "constantOnly": true,
-          "hash": "46b53fe2c0210fd1c26a2bf44d1838fd3eecf338c25b222f041f63f31ea0dfb8",
+          "hash": "4b071b2921c7763e07309a4a46533e66c1685fd6e55ae0c418a69f63a8fdcdc7",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/site-config.ts"
         },
         {
@@ -333,7 +534,7 @@
           "path": "src/Watchdog/Private/Get-VramHolders.ps1"
         },
         {
-          "hash": "0579b7bf99c58bbb1a9febff3a445fc40ae19d5b39172cd12d0def264adb8b3c",
+          "hash": "693270dcf0bb4f492fbb6cc9598efe4adadd66a3218966ad05a335c6ace83c56",
           "path": "src/Watchdog/Private/Get-WatchdogHeartbeatState.ps1"
         },
         {
@@ -349,7 +550,7 @@
           "path": "src/Watchdog/Private/Initialize-WatchdogCsv.ps1"
         },
         {
-          "hash": "8ccd41496084b7996b89819dac567c5944cc069638f69b89e68e89bc02e7aef9",
+          "hash": "ff2bfc1421a1a29e130d81597a643e1382ffbe7d0a1a153c6d7dfe45f0dfb3f1",
           "path": "src/Watchdog/Private/Invoke-WatchdogLoop.ps1"
         },
         {
@@ -405,7 +606,7 @@
           "path": "src/Watchdog/Public/Stop-Watchdog.ps1"
         },
         {
-          "hash": "e16a3613584c7ac7dcd6b1c291f4b237797a336cb88a5e89ccdcb47c1488ea26",
+          "hash": "d19ba979194fc5a034780ce586a8097c8ab969d04e7baf94d1705c8e29b02f80",
           "path": "src/Watchdog/Watchdog.psd1"
         },
         {
@@ -444,7 +645,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "2270d2fa90822a2fd76530cef7b24120e552f3d067cd62c86621017202b736b4",
+          "hash": "edd81805a10020e8357b15b4f20649d96cb5f96f7d3e2701a9a3a10ef7fdae1d",
           "path": "tests/Cli.Tests.ps1"
         },
         {
@@ -456,7 +657,7 @@
           "path": "tests/CsvAppend.Tests.ps1"
         },
         {
-          "hash": "30c6b1420cd43b9f934210b128b74697efdb670a9eeb6196b22dcb6db8a9497b",
+          "hash": "efd8b3ccf9330961a5deeee13f4ee3cabe4f801d96b64590f575b6a6a7ed2514",
           "path": "tests/HeartbeatAge.Tests.ps1"
         },
         {
@@ -476,7 +677,7 @@
           "path": "tests/Lifecycle.Tests.ps1"
         },
         {
-          "hash": "b26fa6c92f751c17b65c3a80597ec09d6282171e0161deeb8d5f7f19d3f01c81",
+          "hash": "e236e2f0ad3258094ca54d23d24ada4764323cd900e54ef6a4ba4d4420986158",
           "path": "tests/Loop.Tests.ps1"
         },
         {
@@ -484,7 +685,7 @@
           "path": "tests/ParseGpuSample.Tests.ps1"
         },
         {
-          "hash": "7ca6f816f4b0c5e5d09bbd45e5f6d4d915ab4001441f5992552d97e514ef640c",
+          "hash": "e75a6825ad947a536581eb84c08ffe5b207264d29bc752944b3903a209c576fb",
           "path": "tests/Poller.Tests.ps1"
         },
         {
@@ -492,7 +693,7 @@
           "path": "tests/WslCacheRelease.Tests.ps1"
         },
         {
-          "hash": "aa0270124cadf508af841a2aedc44678401513ae4207cf7ac941e57343d318bb",
+          "hash": "46ca5bfee0e5747dbc0e26e46afd8307e8ae02a97168848662b6f7ffac872f7c",
           "path": "tests/dogfood/README.md"
         },
         {
@@ -861,10 +1062,10 @@
     }
   ],
   "edges": [],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "10f8e9213d40ad6ea5671b523346b30ccc54334c",
-    "tracked": 89
+    "commit": "45b5c6d644608dfdcdc6c897307751de7dee9d4e",
+    "tracked": 90
   },
   "landings": [
     {
@@ -890,7 +1091,71 @@
       "writers": []
     }
   ],
+  "manifests": [
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.1",
+      "version": "0.42.11",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^2.2.0",
+      "version": "2.2.0",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.3.3",
+      "version": "7.4.11",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
   "testFiles": 16,

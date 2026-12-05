@@ -9,22 +9,24 @@
   "breaks": [],
   "changes": {
     "fileCounts": {
-      "added": 0,
-      "changed": 17,
+      "added": 1,
+      "assigned": 0,
+      "changed": 30,
       "moved": 0,
-      "parts": 4,
-      "removed": 0
+      "parts": 6,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-24; 17 files changed content.",
+        "sentence": "Nothing structural changed since 2026-11-24; 1 file added and 30 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "be6939b483c5420fb3606bbaaaac2dc2477db505",
-      "generatedAt": "2026-11-24T12:15:15.462Z"
+      "commit": "10f8e9213d40ad6ea5671b523346b30ccc54334c",
+      "generatedAt": "2026-11-24T12:57:19.753Z"
     },
     "unchanged": true
   },
@@ -33,7 +35,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "10f8e9213d40ad6ea5671b523346b30ccc54334c",
+  "commit": "45b5c6d644608dfdcdc6c897307751de7dee9d4e",
   "defaultBranch": "main",
   "derived": "8 parts, mostly PowerShell (39 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 2 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.",
   "doors": [
@@ -114,9 +116,9 @@
   "duplicatesLead": null,
   "duplicatesNote": [],
   "edges": [],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-11-24T12:57:19.753Z",
+  "generatedAt": "2026-12-05T18:24:20.575Z",
   "limits": [
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
