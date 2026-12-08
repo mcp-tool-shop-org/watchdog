@@ -86,16 +86,16 @@ function Invoke-WatchdogLoop {
   $noTarget = $paths.NoTarget
 
   $totalRamMB = [int]((Get-CimInstance Win32_OperatingSystem).TotalVisibleMemorySize / 1024)
-  Remove-Item $stop, $trip, $dead, $hb, $noTarget -EA SilentlyContinue
+  Remove-Item -LiteralPath $stop, $trip, $dead, $hb, $noTarget -EA SilentlyContinue
 
   $tsUp = Get-WatchdogTimestamp
   $null = Initialize-WatchdogCsv -Path $csv -Timestamp $tsUp
-  "$tsUp  watchdog up: interval ${IntervalSec}s | kill@ RAM ${RamKillPct}% / VRAM ${VramKillMiB}MiB / temp ${TempKillC}C / x${BreachSamples} | venv=$venvPy | wsl=$WslDistro pkill -f '$WslKillPattern'" | Add-Content $kill
+  "$tsUp  watchdog up: interval ${IntervalSec}s | kill@ RAM ${RamKillPct}% / VRAM ${VramKillMiB}MiB / temp ${TempKillC}C / x${BreachSamples} | venv=$venvPy | wsl=$WslDistro pkill -f '$WslKillPattern'" | Add-Content -LiteralPath $kill
 
   $breach = 0
   $exitReason = $null
   try {
-    while (-not (Test-Path $stop)) {
+    while (-not (Test-Path -LiteralPath $stop)) {
       Write-LoopHeartbeat -HeartbeatPath $hb -KillLogPath $kill
       try {
         $g = Parse-GpuSample (& nvidia-smi --query-gpu=temperature.gpu,power.draw,memory.used --format=csv,noheader,nounits 2>&1)
@@ -113,7 +113,7 @@ function Invoke-WatchdogLoop {
         if ($reasons.Count -gt 0) {
           $ts = Get-WatchdogTimestamp
           # every breach sample names who holds the VRAM, so a burst can be attributed after the fact
-          "$ts  $state $($reasons -join '; ') — $(Get-VramHolders)" | Add-Content $kill
+          "$ts  $state $($reasons -join '; ') — $(Get-VramHolders)" | Add-Content -LiteralPath $kill
           if ($step.ShouldAbort) {
             $acts = @(); $killedAny = $false
             if (-not $canKill) {
@@ -159,21 +159,21 @@ function Invoke-WatchdogLoop {
               if ($acts.Count -eq 0) { $acts += 'no targets found' }
             }
             if ($killedAny) {
-              "$ts  ABORT — $($reasons -join '; ') — $($acts -join ' | ')" | Add-Content $kill
+              "$ts  ABORT — $($reasons -join '; ') — $($acts -join ' | ')" | Add-Content -LiteralPath $kill
             } else {
               # zero kills must not read as the mechanism working — say so, and leave a distinct sentinel
-              "$ts  ABORT — BREACH WITH NO KILLABLE TARGET — $($reasons -join '; ') — $($acts -join ' | ')" | Add-Content $kill
-              "$ts $($reasons -join '; ') — no killable target — $($acts -join ' | ')" | Set-Content $noTarget
+              "$ts  ABORT — BREACH WITH NO KILLABLE TARGET — $($reasons -join '; ') — $($acts -join ' | ')" | Add-Content -LiteralPath $kill
+              "$ts $($reasons -join '; ') — no killable target — $($acts -join ' | ')" | Set-Content -LiteralPath $noTarget
             }
-            "$ts $($reasons -join '; ') $($acts -join ' | ')" | Set-Content $trip
+            "$ts $($reasons -join '; ') $($acts -join ' | ')" | Set-Content -LiteralPath $trip
             $breach = 0
           }
         }
-        "$(Get-WatchdogTimestamp),$temp,$pwr,$vram,$ramPct,$([math]::Round($ramUsedMB/1024,1)),$($pids -join '|'),$state" | Add-Content $csv
+        "$(Get-WatchdogTimestamp),$temp,$pwr,$vram,$ramPct,$([math]::Round($ramUsedMB/1024,1)),$($pids -join '|'),$state" | Add-Content -LiteralPath $csv
       } catch {
         $msg = ($_.Exception.Message -split "`r?`n")[0]
-        "$(Get-WatchdogTimestamp)  watchdog sample error: $msg" | Add-Content $kill
-        "$(Get-WatchdogTimestamp),,,,,,,sample_error" | Add-Content $csv
+        "$(Get-WatchdogTimestamp)  watchdog sample error: $msg" | Add-Content -LiteralPath $kill
+        "$(Get-WatchdogTimestamp),,,,,,,sample_error" | Add-Content -LiteralPath $csv
       }
       Start-Sleep -Seconds $IntervalSec
     }
@@ -183,12 +183,12 @@ function Invoke-WatchdogLoop {
   } finally {
     $ts = Get-WatchdogTimestamp
     if ($exitReason -eq 'stop-file') {
-      "$ts  watchdog stopped (clean, STOP file)" | Add-Content $kill
-      Remove-Item $hb -EA SilentlyContinue
+      "$ts  watchdog stopped (clean, STOP file)" | Add-Content -LiteralPath $kill
+      Remove-Item -LiteralPath $hb -EA SilentlyContinue
     } else {
       $why = if ($exitReason) { $exitReason } else { 'loop exited without STOP file (Ctrl+C or terminating error)' }
-      "$ts  $why" | Set-Content $dead
-      "$ts  watchdog DEAD — $why" | Add-Content $kill
+      "$ts  $why" | Set-Content -LiteralPath $dead
+      "$ts  watchdog DEAD — $why" | Add-Content -LiteralPath $kill
     }
   }
 }

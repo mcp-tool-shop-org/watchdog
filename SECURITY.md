@@ -8,14 +8,15 @@
 
 ## Reporting a Vulnerability
 
-Email: **64996768+mcp-tool-shop@users.noreply.github.com**
+If you discover a security vulnerability in `watchdog`, please report it privately:
 
-Include:
-
-- Description of the vulnerability
-- Steps to reproduce
-- Version affected
-- Potential impact (especially: unexpected process kill, write outside `Root`, config that enables kill without consent)
+1. **Do not** open a public issue.
+2. Report privately via [GitHub Security Advisories](https://github.com/mcp-tool-shop-org/watchdog/security/advisories/new) or by email at **64996768+mcp-tool-shop@users.noreply.github.com**.
+3. Include:
+   - Description of the vulnerability
+   - Steps to reproduce
+   - Version affected
+   - Potential impact (especially: unexpected process kill, write outside `Root`, config that enables kill without consent)
 
 ### Response timeline
 
@@ -23,7 +24,14 @@ Include:
 |--------|--------|
 | Acknowledge report | 48 hours |
 | Assess severity | 7 days |
-| Release fix | 30 days |
+| Release fix (critical issues expedited) | 30 days |
+| Coordinated public disclosure | Within 90 days (or upon fix release) |
+
+### Disclosure policy
+
+- Please allow up to 90 days for a coordinated fix and advisory before public disclosure.
+- Reporters are credited in the changelog/advisory unless anonymity is requested.
+- We will not pursue legal action against good-faith security researchers.
 
 ## Scope
 
