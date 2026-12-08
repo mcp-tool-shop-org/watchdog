@@ -12,6 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <a href="https://mcp-tool-shop-org.github.io/watchdog/"><img src="https://img.shields.io/badge/Landing_Page-live-blue" alt="Landing Page"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/watchdog"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/watchdog/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/en/projects/17837"><img src="https://www.bestpractices.dev/projects/17837/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 # watchdog
