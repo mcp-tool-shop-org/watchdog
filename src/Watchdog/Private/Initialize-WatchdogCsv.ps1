@@ -5,10 +5,10 @@ function Initialize-WatchdogCsv {
     [Parameter(Mandatory)][string]$Timestamp
   )
   $header = 'timestamp,gpu_temp_c,gpu_power_w,vram_mib,ram_pct,ram_gb,sd_python_pids,state'
-  if (-not (Test-Path $Path)) {
-    $header | Set-Content -Path $Path
+  if (-not (Test-Path -LiteralPath $Path)) {
+    $header | Set-Content -LiteralPath $Path
     return 'created'
   }
-  "$Timestamp,,,,,,,restart" | Add-Content -Path $Path
+  "$Timestamp,,,,,,,restart" | Add-Content -LiteralPath $Path
   return 'appended'
 }

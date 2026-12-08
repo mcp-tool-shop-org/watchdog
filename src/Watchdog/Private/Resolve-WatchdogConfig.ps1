@@ -11,7 +11,7 @@ function Find-WatchdogConfigPath {
 
 function Test-WatchdogAbsolutePath([string]$Value) {
   if ([string]::IsNullOrWhiteSpace($Value)) { return $false }
-  return [System.IO.Path]::IsPathRooted($Value)
+  return [System.IO.Path]::IsPathFullyQualified($Value)
 }
 
 function ConvertTo-WatchdogFiniteDouble {
@@ -82,6 +82,16 @@ function Resolve-WatchdogConfig {
     }
   }
 
+  if ($raw.ContainsKey('WslDistro')) {
+    if ($raw.WslDistro -isnot [string] -or $raw.WslDistro -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') {
+      return New-WatchdogError -Code 'CONFIG_INVALID' -Message "Config field 'WslDistro' must be a valid non-empty WSL distribution name." -Hint 'Use a distribution name such as Ubuntu or Ubuntu-22.04 (letters, digits, ., _, -).' -Retryable $true -ExitCode 1
+    }
+  }
+
+  if ($raw.ContainsKey('WslKillPattern') -and $raw.WslKillPattern -isnot [string]) {
+    return New-WatchdogError -Code 'CONFIG_INVALID' -Message "Config field 'WslKillPattern' must be a string." -Hint 'Set WslKillPattern to '''' to disable WSL process killing, or a pattern string.' -Retryable $true -ExitCode 1
+  }
+
   $intSpecs = [ordered]@{
     VramKillMiB         = @{ Default = $null; Min = 1; Hint = 'See src/Watchdog/config/watchdog.example.psd1.' }
     RamKillPct          = @{ Default = $null; Min = 1; Hint = 'See src/Watchdog/config/watchdog.example.psd1.' }
@@ -105,6 +115,10 @@ function Resolve-WatchdogConfig {
       return New-WatchdogError -Code 'CONFIG_INVALID' -Message "Config field '$key' $rule" -Hint $spec.Hint -Retryable $true -ExitCode 1
     }
     $ints[$key] = [int]$number
+  }
+
+  if ($ints.RamKillPct -gt 100) {
+    return New-WatchdogError -Code 'CONFIG_INVALID' -Message "Config field 'RamKillPct' is a percentage and must be between 1 and 100." -Hint 'See src/Watchdog/config/watchdog.example.psd1.' -Retryable $true -ExitCode 1
   }
 
   # WSL file-cache release (opt-in). Defaults are the 2026-11-23 rig values; every field must be a

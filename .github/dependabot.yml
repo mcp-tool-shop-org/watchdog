@@ -1,0 +1,31 @@
+# Dependabot configuration for watchdog
+# open-pull-requests-limit: 0 disables unsolicited version-update PRs while keeping Dependabot alert coverage active.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+      time: "10:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 0
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: "npm"
+    directory: "/site"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+      time: "10:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 0
+    labels:
+      - dependencies
+      - site
+    commit-message:
+      prefix: "deps"
