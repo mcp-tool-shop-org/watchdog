@@ -33,4 +33,24 @@ Describe 'Parse-GpuSample' {
     $g.Temp | Should -Be 87
     $g.Vram | Should -Be 31200
   }
+
+  It 'parses decimal GPU temperature from driver 621.47 (29.30 -> 30 ceiling)' {
+    $g = Parse-GpuSample @('29.30, 14.23, 2267')
+    $g.Temp | Should -Be 30
+    $g.Power | Should -Be '14.23'
+    $g.Vram | Should -Be 2267
+  }
+
+  It 'preserves exact values for .00 decimals' {
+    $g = Parse-GpuSample @('74.00, 220.12, 20480.00')
+    $g.Temp | Should -Be 74
+    $g.Power | Should -Be '220.12'
+    $g.Vram | Should -Be 20480
+  }
+
+  It 'conservatively ceilings fractional temp and VRAM near kill thresholds' {
+    $g = Parse-GpuSample @('86.10, 410.5, 31199.2')
+    $g.Temp | Should -Be 87
+    $g.Vram | Should -Be 31200
+  }
 }

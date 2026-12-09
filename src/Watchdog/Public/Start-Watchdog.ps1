@@ -1,4 +1,4 @@
-function Start-Watchdog {
+﻿function Start-Watchdog {
   <#
   .SYNOPSIS
     Clean-restart the VRAM watchdog. Stop-via-sentinel, wait, clear, relaunch detached, verify heartbeat.
@@ -57,7 +57,9 @@ function Start-Watchdog {
   $vram = $null
   try {
     $raw = (& nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>&1 | Select-Object -First 1)
-    if ("$raw" -match '^\s*(\d+)\s*$') { $vram = [int]$matches[1] }
+    if ("$raw" -match '^\s*(\d+(?:\.\d+)?)\s*$') {
+      $vram = [int][math]::Ceiling([double]::Parse($matches[1], [System.Globalization.CultureInfo]::InvariantCulture))
+    }
   } catch { }
   if ($null -ne $vram -and $vram -ge $cfg.VramKillMiB -and -not $Force) {
     $err = New-WatchdogError -Code 'STATE_VRAM_ALREADY_OVER' -Message "VRAM is ${vram} MiB, already at/over the $($cfg.VramKillMiB) MiB ceiling." -Hint "Starting now would abort the running GPU job within ~$($cfg.IntervalSec * 3)s. Cap the consumer first, or re-run with -Force to accept the kill." -Retryable $true -ExitCode 3

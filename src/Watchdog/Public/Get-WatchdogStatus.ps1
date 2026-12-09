@@ -1,4 +1,4 @@
-function Get-WatchdogStatus {
+﻿function Get-WatchdogStatus {
   <#
   .SYNOPSIS
     The only correct liveness check. Exit 0 running, 1 no heartbeat, 2 stale (died hard).
@@ -49,8 +49,10 @@ function Get-WatchdogStatus {
   $vramUsed = $null
   try {
     $raw = (& nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits 2>&1 | Select-Object -First 1)
-    if ("$raw" -match '^\s*(\d+)\s*,\s*(\d+)\s*$') {
-      $vramUsed = [int]$matches[1]; $vramTot = [int]$matches[2]
+    if ("$raw" -match '^\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*$') {
+      $inv = [System.Globalization.CultureInfo]::InvariantCulture
+      $vramUsed = [int][math]::Ceiling([double]::Parse($matches[1], $inv))
+      $vramTot  = [int][math]::Ceiling([double]::Parse($matches[2], $inv))
       $head = $cfg.VramKillMiB - $vramUsed
       $vramTxt = "VRAM ${vramUsed}/${vramTot} MiB, {0} MiB {1} the $($cfg.VramKillMiB) ceiling" -f [math]::Abs($head), $(if ($head -ge 0) { 'below' } else { 'ABOVE' })
     }
