@@ -9,50 +9,35 @@
   "breaks": [],
   "changes": {
     "fileCounts": {
-      "added": 4,
+      "added": 3,
       "assigned": 0,
-      "changed": 18,
+      "changed": 11,
       "moved": 0,
-      "parts": 5,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`41 1 * * 0`), Sunday at 01:41 UTC; or by hand. It runs no file this map can see.",
-        "subjects": [
-          ".github/workflows/scorecard.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "site/ is now read by CONTRIBUTING.md.",
-        "subjects": [
-          "site/",
-          "CONTRIBUTING.md"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "4 files added and 18 changed content, across 5 parts.",
+        "sentence": "Nothing structural changed since 2026-12-29; 3 files added and 11 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "45b5c6d644608dfdcdc6c897307751de7dee9d4e",
-      "generatedAt": "2026-12-05T18:24:20.575Z"
+      "commit": "a46b14f63e90a8820b55eff925281962621c787a",
+      "generatedAt": "2026-12-29T20:25:20.151Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "a46b14f63e90a8820b55eff925281962621c787a",
+  "commit": "b89ca78d10f490628e70285a1727b3770b65c629",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly PowerShell (40 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 3 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.",
+  "derived": "8 parts, mostly PowerShell (41 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.",
   "doors": [
     {
       "checks": [],
@@ -111,7 +96,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 7
         }
       ],
       "runs": [],
@@ -156,9 +141,9 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T20:25:20.151Z",
+  "generatedAt": "2026-12-29T21:02:55.192Z",
   "limits": [
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
@@ -180,7 +165,7 @@
   "startNote": "ci runs no code this map can follow, so there is no path of files to read in order.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 17,
+  "testFiles": 18,
   "testedBy": {},
   "testedCodeParts": 0,
   "unnamedWrites": 0,

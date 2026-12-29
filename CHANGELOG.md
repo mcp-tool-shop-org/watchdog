@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-29
+
+### Security
+- Hardened scheduled-task poll script registration (`#36`) with `Test-WatchdogUnsafePathChars` and `ConvertTo-WatchdogPsSingleQuoted` (escaping ASCII `'` and Unicode smart single quotes `U+2018`–`U+201B`, verified via PowerShell 7 AST).
+- Completed Wave 26 OpenSSF Scorecard and Best Practices hardening (`#29`, `#30`, `#31`).
+
+### Fixed
+- Parsed decimal `nvidia-smi` VRAM and temperature values reliably (`#32`).
+- Wrote `_watchdog_HEARTBEAT` atomically via sibling temp file (`#27`).
+
+### Performance
+- Deferred `Get-VramHolders` off `WARN` and non-VRAM (`RAM`/temperature) breach paths and ran diagnostics after emergency `Stop-Process` + WSL `pkill` + `ABORT` on VRAM aborts (`#36`).
+
+### Accessibility & Site
+- Upgraded `@mcptoolshop/site-theme` to `2.4.1`, cleared all moderate/high site audit advisories (`#33`, `#35`), set empty handbook logo alt text, added WCAG 2.2 AA Starlight dark/light contrast tokens, and added `tests/SiteA11y.Tests.ps1`.
+
 ## [1.1.3] - 2026-11-26
 
 A live watchdog is no longer reported dead after one bad heartbeat read, and the README, landing page and handbook are rewritten as a proper front door.
