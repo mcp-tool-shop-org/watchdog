@@ -14,6 +14,12 @@ function Test-WatchdogAbsolutePath([string]$Value) {
   return [System.IO.Path]::IsPathFullyQualified($Value)
 }
 
+function Test-WatchdogUnsafePathChars([string]$Value) {
+  if ($null -eq $Value) { return $false }
+  # Reject ASCII control chars (incl. CR/LF/NUL), ASCII double-quote, and Unicode quote chars (U+2018..U+201F).
+  return $Value -match '[\x00-\x1F\x7F"\u2018-\u201F]'
+}
+
 function ConvertTo-WatchdogFiniteDouble {
   param(
     $RawValue,
@@ -46,6 +52,9 @@ function Resolve-WatchdogConfig {
   if (-not $candidate) {
     return New-WatchdogError -Code 'CONFIG_MISSING' -Message 'No watchdog config found.' -Hint 'Copy src/Watchdog/config/watchdog.example.psd1 to ~/.watchdog/config.psd1 or pass -ConfigPath. There is no default Root or kill list.' -Retryable $true -ExitCode 1
   }
+  if (Test-WatchdogUnsafePathChars $candidate) {
+    return New-WatchdogError -Code 'CONFIG_INVALID' -Message "Config field 'ConfigPath' must not contain control characters or quote characters." -Hint 'Move the config file to a path without control characters, double quotes, or Unicode quotation marks.' -Retryable $true -ExitCode 1
+  }
   if (-not (Test-Path $candidate)) {
     return New-WatchdogError -Code 'CONFIG_MISSING' -Message "Config file not found: $candidate" -Hint 'Pass an existing -ConfigPath. Copy the example file to get started.' -Retryable $true -ExitCode 1
   }
@@ -68,11 +77,17 @@ function Resolve-WatchdogConfig {
   if (-not (Test-WatchdogAbsolutePath $raw.Root)) {
     return New-WatchdogError -Code 'CONFIG_PATH_NOT_ABSOLUTE' -Message "Root must be an absolute path (got '$($raw.Root)')." -Hint 'The module refuses relative Root so it cannot write next to whatever cwd an agent happens to have.' -Retryable $true -ExitCode 1
   }
+  if (Test-WatchdogUnsafePathChars ([string]$raw.Root)) {
+    return New-WatchdogError -Code 'CONFIG_INVALID' -Message "Config field 'Root' must not contain control characters or quote characters." -Hint 'Use a path without control characters, double quotes, or Unicode quotation marks.' -Retryable $true -ExitCode 1
+  }
 
   $targets = @($raw.Targets)
   foreach ($t in $targets) {
     if (-not (Test-WatchdogAbsolutePath $t)) {
       return New-WatchdogError -Code 'CONFIG_PATH_NOT_ABSOLUTE' -Message "Each Targets entry must be an absolute path (got '$t')." -Hint 'List the full path to each guarded interpreter. An empty Targets array is allowed and is a protection gap.' -Retryable $true -ExitCode 1
+    }
+    if (Test-WatchdogUnsafePathChars ([string]$t)) {
+      return New-WatchdogError -Code 'CONFIG_INVALID' -Message "Config field 'Targets' must not contain control characters or quote characters." -Hint 'Use interpreter paths without control characters, double quotes, or Unicode quotation marks.' -Retryable $true -ExitCode 1
     }
   }
 

@@ -1,3 +1,14 @@
+function ConvertTo-WatchdogPsSingleQuoted([string]$Value) {
+  # Escape every PowerShell single-quote delimiter inside a single-quoted string literal.
+  # PowerShell treats ASCII ' (U+0027) and U+2018..U+201B as single-quote delimiters; doubling
+  # each delimiter preserves it as a literal character and prevents breaking out into code.
+  if ($null -eq $Value) { return '' }
+  if ($Value -match '[\x00-\x1F\x7F"]') {
+    throw 'Path contains control characters or double quotes and cannot be safely embedded in a PowerShell -Command line.'
+  }
+  return [regex]::Replace($Value, '[''\u2018-\u201B]', '$&$&')
+}
+
 function Resolve-WatchdogPwshPath {
   # Absolute path of a pwsh that Task Scheduler can start. Task Scheduler looks a bare 'pwsh' up on the machine
   # PATH only, and a Store install of PowerShell is an execution alias in the user's WindowsApps, so a bare name
