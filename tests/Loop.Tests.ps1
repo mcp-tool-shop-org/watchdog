@@ -161,7 +161,7 @@ Describe 'Invoke-WatchdogLoop' {
       $script:T = Get-WatchdogPaths -Root $Root
       $script:testClock = [DateTimeOffset]::Parse('2026-11-24T12:00:00.000Z')
       $script:hbStates = [System.Collections.Generic.List[object]]::new()
-      function script:nvidia-smi { '90, 300.0, 1000' }
+      function script:nvidia-smi { '90, 300.0, 31500' }
       Mock Get-WatchdogTimestamp { $script:testClock.ToString('yyyy-MM-ddTHH:mm:ss.fffZ') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }

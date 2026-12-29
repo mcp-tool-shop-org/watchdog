@@ -46,10 +46,13 @@ function Register-WatchdogPoll {
   # The absolute pwsh path (a bare 'pwsh' is not found by Task Scheduler for a Store install), started through
   # conhost --headless so no console window flashes on every poll.
   $pwsh = Resolve-WatchdogPwshPath
+  if (Test-WatchdogUnsafePathChars $pwsh) {
+    throw 'Resolved pwsh path contains control characters or quote characters and cannot be safely registered.'
+  }
   $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
-  # Single-quoted PowerShell strings: an apostrophe in a path is doubled.
-  $modQ = $mod.Replace("'", "''")
-  $cfgQ = ([string]$cfg.ConfigPath).Replace("'", "''")
+  # Single-quoted PowerShell strings: double every PowerShell single-quote delimiter (' and U+2018..U+201B).
+  $modQ = ConvertTo-WatchdogPsSingleQuoted $mod
+  $cfgQ = ConvertTo-WatchdogPsSingleQuoted ([string]$cfg.ConfigPath)
   $poll = "Import-Module -Force '$modQ'; Invoke-WatchdogPoll -ConfigPath '$cfgQ' -RegistrationToken '$token'"
   $arg = "--headless `"$pwsh`" -NoProfile -ExecutionPolicy Bypass -Command `"$poll`""
   $action = New-ScheduledTaskAction -Execute $conhost -Argument $arg

@@ -4,13 +4,13 @@ Mapped at 2026-12-29 from commit a46b14f by Atlas 1.28.0.
 
 ## What this is
 
-8 parts, mostly PowerShell (40 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.
+8 parts, mostly PowerShell (40 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 3 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.
 
 ## What changed since 2026-12-05 (45b5c6d)
 
 - OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`41 1 * * 0`), Sunday at 01:41 UTC; or by hand. It runs no file this map can see.
 - site/ is now read by CONTRIBUTING.md.
-- 6 files added and 19 changed content, across 5 parts.
+- 4 files added and 18 changed content, across 5 parts.
 
 ## What comes in
 

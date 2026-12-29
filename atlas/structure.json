@@ -248,7 +248,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "705f14f24783231338fd81d87b0f4b94756e05097f73c961a582f1ff9199325a",
+          "hash": "4164789792cfdb93ced09dc2ed939b8611654d2a605dff0828e1eceaea7c07e7",
           "importNames": [
             {
               "form": "import",
@@ -304,64 +304,16 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "6312fc8932671cd79470a8dd1e82af0399b2f4afdf166443b246ef89fe6b4fd6",
+          "hash": "ca8af67fb25dbfeb8ca767ade0cbc4c4e8ccf7cec82c6287f8197f72283ecd72",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "b6cc6ccecb2ead14249c434cc0c0ccbfe6b9bbffb80952c22bd7467bc192d42c",
+          "hash": "a39422928ad00afe7dc08f25e5cfde5a77d5a0c0f7f9f01fbd4d6869d0d80797",
           "path": "site/package.json"
         },
         {
           "hash": "624177e678694e18686421b07b77f627e291ae3c12a0feec996fa04a8d09a6ab",
           "path": "site/src/assets/logo.png"
-        },
-        {
-          "hash": "dad189ec61d9ade013ff6d4fec57f0f3b54395d706a7658f024a441b1a4911c1",
-          "importNames": [
-            {
-              "form": "import",
-              "line": 2,
-              "names": [
-                {
-                  "name": "default"
-                }
-              ],
-              "purl": "pkg:npm/%40astrojs/starlight",
-              "specifier": "@astrojs/starlight/components/MarkdownContent.astro",
-              "typeOnly": false
-            }
-          ],
-          "packages": [
-            {
-              "manifest": "site/package.json",
-              "purl": "pkg:npm/%40astrojs/starlight"
-            }
-          ],
-          "path": "site/src/components/MarkdownContent.astro"
-        },
-        {
-          "hash": "fef92fdf8d8973b85e66ed3bc6a2261bbf9c1f68913c325c817cdb3566384932",
-          "importNames": [
-            {
-              "form": "import",
-              "line": 2,
-              "names": [
-                {
-                  "name": "Icon"
-                }
-              ],
-              "purl": "pkg:npm/%40astrojs/starlight",
-              "specifier": "@astrojs/starlight/components",
-              "typeOnly": false
-            }
-          ],
-          "packages": [
-            {
-              "manifest": "site/package.json",
-              "purl": "pkg:npm/%40astrojs/starlight"
-            }
-          ],
-          "path": "site/src/components/Search.astro"
         },
         {
           "constantOnly": true,
@@ -429,7 +381,7 @@
           "path": "site/src/content/docs/handbook/usage.md"
         },
         {
-          "hash": "05dda9c0062dc003e3a89055aa25a8f1912444cce43dc4cd1e04bed5e0cae7c7",
+          "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
           "importNames": [
             {
               "form": "import",
@@ -559,11 +511,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "bc6ab8fe317d1f035ce6eab6e5da24dc1aa983bce006a76bac892dffa61a079e",
+          "hash": "29ee8df91833e694bdba973126b34a6177de4cf01dab6d9ef7d3126e8e2b67fb",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "2e32c705abdf0561e8d1f971f6dc5abc9cc74c9ec2cc941ffe07ef2807f17b76",
+          "hash": "b17173f07c0db8b532533b5de48035355a12d9582f0918d75b12214b07d53a17",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -610,7 +562,7 @@
           "path": "src/Watchdog/Private/Initialize-WatchdogCsv.ps1"
         },
         {
-          "hash": "327eae84b8e128825a4ac57b45a3f6755b707c29bb394e4629111f90c74cbb25",
+          "hash": "16735d94375b82cf57da8c936e016d7c248b677792590318cfa5317e37cdb053",
           "path": "src/Watchdog/Private/Invoke-WatchdogLoop.ps1"
         },
         {
@@ -626,11 +578,11 @@
           "path": "src/Watchdog/Private/Parse-GpuSample.ps1"
         },
         {
-          "hash": "34a27a6406b6756d00d03091b5294c19033b5f3f10d0de40168d3a190b371602",
+          "hash": "e5f3f61ac02177c8bd2b8505625c91df18d72b7eb017a90997113022287b850e",
           "path": "src/Watchdog/Private/Resolve-WatchdogConfig.ps1"
         },
         {
-          "hash": "b896c226a1f3cc7366706c18b371924b8035e209033c3299de975af9f7945c94",
+          "hash": "3e503cbdf281194875a7ffed23c5ebd61e716786f338dbdd0a872d95cf544702",
           "path": "src/Watchdog/Private/Resolve-WatchdogPollLaunch.ps1"
         },
         {
@@ -654,7 +606,7 @@
           "path": "src/Watchdog/Public/Invoke-WatchdogPoll.ps1"
         },
         {
-          "hash": "045db5740bc05f84c7e6f4ebe4db80c60db0bfd57ed20d0a67285f32c6e52a65",
+          "hash": "3b49755a8246b7b44d0f166a27673dcec763f61ac658468d2830e08f3ac07a2e",
           "path": "src/Watchdog/Public/Register-WatchdogPoll.ps1"
         },
         {
@@ -737,7 +689,7 @@
           "path": "tests/Lifecycle.Tests.ps1"
         },
         {
-          "hash": "e236e2f0ad3258094ca54d23d24ada4764323cd900e54ef6a4ba4d4420986158",
+          "hash": "2d5463a28e76b2dfb0be4cc0bc24bbe150ef1bdcba680b3a2fc91347f6bc5789",
           "path": "tests/Loop.Tests.ps1"
         },
         {
@@ -749,11 +701,8 @@
           "path": "tests/Poller.Tests.ps1"
         },
         {
-          "hash": "13af7b2d2a743739b6889c30ec8612f3ffd8679d9675b7598a2e9dbba613b563",
-          "names": [
-            "site/astro.config.mjs"
-          ],
-          "path": "tests/SiteA11y.Tests.ps1"
+          "hash": "8c5e8c610e55173bd5a5e63ef4b26900e6814147cd6e36210c716064c53e8460",
+          "path": "tests/StitchSecurityPerf.Tests.ps1"
         },
         {
           "hash": "e7303123aa4ed7a3721f49f2f6caafc7ccaa9ec8e5f702add06d39ff1ceac4d8",
@@ -1060,7 +1009,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 7
+          "files": 5
         }
       ],
       "readers": [],
@@ -1201,7 +1150,7 @@
   "engine": "1.28.0",
   "generatedFrom": {
     "commit": "a46b14f63e90a8820b55eff925281962621c787a",
-    "tracked": 96
+    "tracked": 94
   },
   "landings": [
     {
@@ -1266,8 +1215,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.4.1",
-      "version": "2.4.1",
+      "range": "^2.2.0",
+      "version": "2.2.0",
       "versionFrom": "site/package-lock.json"
     },
     {

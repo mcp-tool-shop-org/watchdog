@@ -104,16 +104,15 @@ function Invoke-WatchdogLoop {
         $ramUsedMB = $totalRamMB - [int]($os.FreePhysicalMemory / 1024); $ramPct = [int](100 * $ramUsedMB / $totalRamMB)
         $pids = @(Get-Process python -EA SilentlyContinue | Where-Object { $targets -contains $_.Path } | Select-Object -Expand Id)
         $reasons = @()
+        $vramBreached = ($vram -ge $VramKillMiB)
         if ($ramPct -ge $RamKillPct) { $reasons += "RAM ${ramPct}%>=${RamKillPct}%" }
-        if ($vram -ge $VramKillMiB) { $reasons += "VRAM ${vram}MiB>=${VramKillMiB}" }
+        if ($vramBreached) { $reasons += "VRAM ${vram}MiB>=${VramKillMiB}" }
         if ($temp -ge $TempKillC) { $reasons += "TEMP ${temp}C>=${TempKillC}C" }
         $step = Update-WatchdogBreach -Count $breach -Reasons $reasons -BreachSamples $BreachSamples
         $breach = $step.Count
         $state = $step.State
         if ($reasons.Count -gt 0) {
           $ts = Get-WatchdogTimestamp
-          # every breach sample names who holds the VRAM, so a burst can be attributed after the fact
-          "$ts  $state $($reasons -join '; ') — $(Get-VramHolders)" | Add-Content -LiteralPath $kill
           if ($step.ShouldAbort) {
             $acts = @(); $killedAny = $false
             if (-not $canKill) {
@@ -167,6 +166,15 @@ function Invoke-WatchdogLoop {
             }
             "$ts $($reasons -join '; ') $($acts -join ' | ')" | Set-Content -LiteralPath $trip
             $breach = 0
+            # Attribute VRAM holders only when VRAM itself breached and AFTER emergency termination, so the
+            # ~1.3s GPU counter scan never delays stopping guarded processes or runs on RAM/temp-only breaches.
+            if ($vramBreached) {
+              "$ts  $state $($reasons -join '; ') — $(Get-VramHolders)" | Add-Content -LiteralPath $kill
+            } else {
+              "$ts  $state $($reasons -join '; ')" | Add-Content -LiteralPath $kill
+            }
+          } else {
+            "$ts  $state $($reasons -join '; ')" | Add-Content -LiteralPath $kill
           }
         }
         "$(Get-WatchdogTimestamp),$temp,$pwr,$vram,$ramPct,$([math]::Round($ramUsedMB/1024,1)),$($pids -join '|'),$state" | Add-Content -LiteralPath $csv

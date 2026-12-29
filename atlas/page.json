@@ -9,9 +9,9 @@
   "breaks": [],
   "changes": {
     "fileCounts": {
-      "added": 6,
+      "added": 4,
       "assigned": 0,
-      "changed": 19,
+      "changed": 18,
       "moved": 0,
       "parts": 5,
       "removed": 0,
@@ -35,7 +35,7 @@
       },
       {
         "kind": "counts",
-        "sentence": "6 files added and 19 changed content, across 5 parts.",
+        "sentence": "4 files added and 18 changed content, across 5 parts.",
         "subjects": []
       }
     ],
@@ -52,7 +52,7 @@
   "changesTogetherWithTests": 0,
   "commit": "a46b14f63e90a8820b55eff925281962621c787a",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly PowerShell (40 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.",
+  "derived": "8 parts, mostly PowerShell (40 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 3 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.",
   "doors": [
     {
       "checks": [],
@@ -111,7 +111,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 7
+          "files": 5
         }
       ],
       "runs": [],
@@ -156,7 +156,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T20:25:11.687Z",
+  "generatedAt": "2026-12-29T20:25:20.151Z",
   "limits": [
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
