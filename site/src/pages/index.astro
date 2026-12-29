@@ -30,4 +30,63 @@ import { config } from '../site-config';
       {s.kind === 'api' && <ApiList apis={s.apis} />}
     </Section>
   ))}
+
+  <script>
+    const selector = 'div:has(> table), [data-copy-card] pre, [data-copy-card] > p:has(code)';
+
+    function getBaseLabel(el: Element, index: number): string {
+      const card = el.closest('[data-copy-card]');
+      const copyTitle = card?.querySelector('[data-copy-title]')?.getAttribute('data-copy-title');
+      if (copyTitle) return `${copyTitle} code`;
+      const heading = el.closest('section')?.querySelector('h2, h3')?.textContent?.trim();
+      if (el.querySelector('table')) return heading ? `${heading} table` : `Scrollable table ${index + 1}`;
+      return heading ? `${heading} code` : `Scrollable code ${index + 1}`;
+    }
+
+    function updateScrollRegions() {
+      const els = Array.from(document.querySelectorAll<HTMLElement>(selector));
+      const usedLabels = new Set<string>();
+
+      els.forEach((el, idx) => {
+        const isOverflowing = el.scrollWidth > el.clientWidth + 1;
+        if (isOverflowing) {
+          const base = getBaseLabel(el, idx);
+          let label = base;
+          let n = 2;
+          while (usedLabels.has(label.toLowerCase())) {
+            label = `${base} (${n++})`;
+          }
+          usedLabels.add(label.toLowerCase());
+          el.setAttribute('tabindex', '0');
+          el.setAttribute('role', 'region');
+          el.setAttribute('aria-label', label);
+          el.setAttribute('data-a11y-scroll', 'true');
+        } else if (el.getAttribute('data-a11y-scroll') === 'true') {
+          el.removeAttribute('tabindex');
+          el.removeAttribute('role');
+          el.removeAttribute('aria-label');
+          el.removeAttribute('data-a11y-scroll');
+        }
+      });
+    }
+
+    function initScrollRegions() {
+      const els = Array.from(document.querySelectorAll<HTMLElement>(selector));
+      if (!els.length) return;
+      updateScrollRegions();
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => updateScrollRegions());
+        els.forEach((el) => ro.observe(el));
+        window.addEventListener('beforeunload', () => ro.disconnect(), { once: true });
+      }
+      window.addEventListener('resize', updateScrollRegions);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initScrollRegions, { once: true });
+    } else {
+      initScrollRegions();
+    }
+    document.addEventListener('astro:page-load', initScrollRegions);
+  </script>
 </BaseLayout>

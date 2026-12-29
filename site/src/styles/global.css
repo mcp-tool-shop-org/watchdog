@@ -1,3 +1,72 @@
 @import "tailwindcss";
 @import "@mcptoolshop/site-theme/styles/theme.css";
 @source "../../node_modules/@mcptoolshop/site-theme";
+
+@theme {
+  --color-edge: #71717a;
+  --color-edge-subtle: #71717a;
+  --color-edge-interactive: #71717a;
+}
+
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  main,
+  section,
+  header,
+  footer,
+  header > *,
+  footer > *,
+  main > *,
+  [data-copy-card] {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  header,
+  footer,
+  header nav,
+  footer nav,
+  header > div,
+  footer > div {
+    flex-wrap: wrap;
+  }
+
+  :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Unlayered so overflow-x: auto overrides DataTable's overflow-hidden utility. */
+div:has(> table),
+[data-copy-card] pre,
+[data-copy-card] > p:has(code) {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+@layer components {
+  header a:not(.sr-only),
+  header summary,
+  footer a:not(.sr-only),
+  [data-site-theme-copy] {
+    min-height: 24px;
+    min-width: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [data-a11y-scroll="true"]:focus-visible,
+  [tabindex="0"]:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}

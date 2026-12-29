@@ -32,12 +32,20 @@
       "externals": 0,
       "files": [
         {
-          "hash": "d03638b3bda44f8a7d9cdf7191a0b66c3c3557c5523a6fff4c4c6dd10175b7e4",
+          "hash": "3b1cf79e573bba6427a10f3f116c90455ccd21c21b1d16b44a73cc5f6cb2ffe0",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "0115b04229cc6c3da6cb94cf21b85c7143385597d14b0b62cfa6697eaa931628",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "d6dadc5456701eafd85287b59e8e20e36349fe7da9f65ddcabfb1d308502eec0",
+          "hash": "0549a4237d5f0e530bbf1b2f19a771815e78ee57ba28fa92e8704fdf4f3279a8",
           "path": ".github/workflows/pages.yml"
+        },
+        {
+          "hash": "e85c45c124891372811327cb1d4994e67d0ae6ee8c612d21229f5d6658c45259",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -153,6 +161,10 @@
           "path": "CHANGELOG.md"
         },
         {
+          "hash": "ac355b0a7511e717bdc0b746bb3cf09c0c9a914534d2f9502a8bc08362965f48",
+          "path": "CONTRIBUTING.md"
+        },
+        {
           "hash": "fbc203cfcda6273c5f0510d28c7e82dfc9736a8182a98f00a99a5b9da9262d00",
           "path": "HANDBOOK.md"
         },
@@ -181,7 +193,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "67127c93f5823af94bf2adde4ab56eb4b66af60da102dbccd76f0c9cb5422c69",
+          "hash": "c4d3ea6d07315d516ad8d45fccc2c814a03930543a2ed2401a732ec6ea6f6d90",
           "path": "README.md"
         },
         {
@@ -197,7 +209,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "2af05f063d26b1458ace2476dd600315c1a6c6d604062862320ca5d28d9dcb2a",
+          "hash": "d55139021e78d0101532d8eb1cefc11eb92bd9cb046e5e1a17707b08d41ab3af",
           "path": "SECURITY.md"
         },
         {
@@ -236,7 +248,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "4164789792cfdb93ced09dc2ed939b8611654d2a605dff0828e1eceaea7c07e7",
+          "hash": "705f14f24783231338fd81d87b0f4b94756e05097f73c961a582f1ff9199325a",
           "importNames": [
             {
               "form": "import",
@@ -292,16 +304,64 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "e09b6ca769f2ee5424e1ca93bb831043a799ef9d49000173c73bc5d7f7a3c564",
+          "hash": "6312fc8932671cd79470a8dd1e82af0399b2f4afdf166443b246ef89fe6b4fd6",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "f70476bbf956f26e144852469081483b247f4867786b127be7c97ffdc39cfb39",
+          "hash": "b6cc6ccecb2ead14249c434cc0c0ccbfe6b9bbffb80952c22bd7467bc192d42c",
           "path": "site/package.json"
         },
         {
           "hash": "624177e678694e18686421b07b77f627e291ae3c12a0feec996fa04a8d09a6ab",
           "path": "site/src/assets/logo.png"
+        },
+        {
+          "hash": "dad189ec61d9ade013ff6d4fec57f0f3b54395d706a7658f024a441b1a4911c1",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components/MarkdownContent.astro",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/components/MarkdownContent.astro"
+        },
+        {
+          "hash": "fef92fdf8d8973b85e66ed3bc6a2261bbf9c1f68913c325c817cdb3566384932",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "Icon"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/components/Search.astro"
         },
         {
           "constantOnly": true,
@@ -369,7 +429,7 @@
           "path": "site/src/content/docs/handbook/usage.md"
         },
         {
-          "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "hash": "05dda9c0062dc003e3a89055aa25a8f1912444cce43dc4cd1e04bed5e0cae7c7",
           "importNames": [
             {
               "form": "import",
@@ -499,11 +559,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "29ee8df91833e694bdba973126b34a6177de4cf01dab6d9ef7d3126e8e2b67fb",
+          "hash": "bc6ab8fe317d1f035ce6eab6e5da24dc1aa983bce006a76bac892dffa61a079e",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "b17173f07c0db8b532533b5de48035355a12d9582f0918d75b12214b07d53a17",
+          "hash": "2e32c705abdf0561e8d1f971f6dc5abc9cc74c9ec2cc941ffe07ef2807f17b76",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -546,11 +606,11 @@
           "path": "src/Watchdog/Private/Get-WatchdogTimestamp.ps1"
         },
         {
-          "hash": "c6175c45430ab8777198f723fd88271ef226d38f447d8586f570333e742fda22",
+          "hash": "c4fb56bbbaacbdf672c18e01f5d05a46e1cb64b741136d283e8f293a60718ee7",
           "path": "src/Watchdog/Private/Initialize-WatchdogCsv.ps1"
         },
         {
-          "hash": "ff2bfc1421a1a29e130d81597a643e1382ffbe7d0a1a153c6d7dfe45f0dfb3f1",
+          "hash": "327eae84b8e128825a4ac57b45a3f6755b707c29bb394e4629111f90c74cbb25",
           "path": "src/Watchdog/Private/Invoke-WatchdogLoop.ps1"
         },
         {
@@ -562,11 +622,11 @@
           "path": "src/Watchdog/Private/New-WatchdogError.ps1"
         },
         {
-          "hash": "748977ee608808e950d01976702a3e392efae498f8e06a5cf76a26b5731f155d",
+          "hash": "a39ff2aa9149c6812212e1aa231d5c472c9fbe3a8d1de448626ff3d74ee0bea7",
           "path": "src/Watchdog/Private/Parse-GpuSample.ps1"
         },
         {
-          "hash": "763391338bac64fafe94ff9a6ab9a42991516501b7e83ac2f8dd872d0bd2040f",
+          "hash": "34a27a6406b6756d00d03091b5294c19033b5f3f10d0de40168d3a190b371602",
           "path": "src/Watchdog/Private/Resolve-WatchdogConfig.ps1"
         },
         {
@@ -582,7 +642,7 @@
           "path": "src/Watchdog/Public/Get-WatchdogConfig.ps1"
         },
         {
-          "hash": "ba133afa698bf5c36b1ea480723a15b477261926f51b4ae2647b7d70581fda46",
+          "hash": "374e47767d8eafaa2ed04e0f5554becd80726730e228bd3e10573cbe0973af7b",
           "path": "src/Watchdog/Public/Get-WatchdogStatus.ps1"
         },
         {
@@ -598,7 +658,7 @@
           "path": "src/Watchdog/Public/Register-WatchdogPoll.ps1"
         },
         {
-          "hash": "3f5201faa0a8d9b3354f753264f8e2aab9eec5762f1c7506037663b0f1571933",
+          "hash": "f5d6fbee5faab3414873828842a1fe6c3971d383b574b5a37ef843e26747e832",
           "path": "src/Watchdog/Public/Start-Watchdog.ps1"
         },
         {
@@ -649,11 +709,11 @@
           "path": "tests/Cli.Tests.ps1"
         },
         {
-          "hash": "f27a4ff8532306711af3cdd8eacee2c389c103aaa01bd2bc4595f07beb623a3c",
+          "hash": "4fb560bfd58348cf0abb21a13d1f6644b2e68431785b3963826bcd8707a838a3",
           "path": "tests/Config.Tests.ps1"
         },
         {
-          "hash": "d9f1453d8256360ffc6df88929ae11900c5e07afd1901e254e8915b979229bb5",
+          "hash": "b1ac0f88d06c4a096200738011da36768c1b60aa4c5b053dbca4b34038269775",
           "path": "tests/CsvAppend.Tests.ps1"
         },
         {
@@ -681,12 +741,19 @@
           "path": "tests/Loop.Tests.ps1"
         },
         {
-          "hash": "d29c5d5007a34a8731654e3ea0b117f3bdaccf3cc6d34a0f843640d14fd3234d",
+          "hash": "41f0b7bfdc28e54c7ec00fc3829ebc9be334026ffea525865326920aac3b6da2",
           "path": "tests/ParseGpuSample.Tests.ps1"
         },
         {
           "hash": "e75a6825ad947a536581eb84c08ffe5b207264d29bc752944b3903a209c576fb",
           "path": "tests/Poller.Tests.ps1"
+        },
+        {
+          "hash": "13af7b2d2a743739b6889c30ec8612f3ffd8679d9675b7598a2e9dbba613b563",
+          "names": [
+            "site/astro.config.mjs"
+          ],
+          "path": "tests/SiteA11y.Tests.ps1"
         },
         {
           "hash": "e7303123aa4ed7a3721f49f2f6caafc7ccaa9ec8e5f702add06d39ff1ceac4d8",
@@ -993,7 +1060,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 7
         }
       ],
       "readers": [],
@@ -1059,15 +1126,95 @@
         "actions/upload-pages-artifact"
       ],
       "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "41 1 * * 0",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
     }
   ],
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "45b5c6d644608dfdcdc6c897307751de7dee9d4e",
-    "tracked": 90
+    "commit": "a46b14f63e90a8820b55eff925281962621c787a",
+    "tracked": 96
   },
   "landings": [
+    {
+      "readers": [
+        {
+          "by": "CONTRIBUTING.md",
+          "call": "--prefix",
+          "confidence": "text"
+        }
+      ],
+      "target": "site",
+      "writers": []
+    },
     {
       "readers": [
         {
@@ -1119,8 +1266,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.2.0",
-      "version": "2.2.0",
+      "range": "^2.4.1",
+      "version": "2.4.1",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -1158,6 +1305,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 16,
+  "testFiles": 17,
   "unassigned": []
 }

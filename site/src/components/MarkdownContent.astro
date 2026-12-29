@@ -1,0 +1,69 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+
+const rawHtml = await Astro.slots.render('default');
+
+function decodeHtml(str: string): string {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function escapeAttr(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function uniqueLabel(base: string, used: Set<string>): string {
+  let candidate = base.trim() || 'Region';
+  let suffix = 2;
+  while (used.has(candidate.toLowerCase())) {
+    candidate = `${base.trim()} (${suffix++})`;
+  }
+  used.add(candidate.toLowerCase());
+  return candidate;
+}
+
+const usedTableLabels = new Set<string>();
+let tableCount = 0;
+
+let processed = rawHtml.replace(/<table\b[\s\S]*?<\/table>/gi, (tableHtml) => {
+  tableCount += 1;
+  const headers = Array.from(tableHtml.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi))
+    .map((m) => decodeHtml(m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()))
+    .filter(Boolean);
+  const base = headers.length > 0 ? `Table: ${headers.slice(0, 3).join(', ')}` : `Scrollable table ${tableCount}`;
+  const label = uniqueLabel(base, usedTableLabels);
+  return `<div class="sl-table-scroll" tabindex="0" role="region" aria-label="${escapeAttr(label)}">${tableHtml}</div>`;
+});
+
+const usedPreLabels = new Set<string>();
+let preCount = 0;
+
+processed = processed.replace(/<pre\b([^>]*)>/gi, (fullMatch, attrs: string) => {
+  if (!/\brole\s*=\s*["']region["']/i.test(attrs)) {
+    return fullMatch;
+  }
+  preCount += 1;
+  const labelMatch = attrs.match(/\baria-label\s*=\s*("([^"]*)"|'([^']*)')/i);
+  if (labelMatch) {
+    const existing = decodeHtml(labelMatch[2] ?? labelMatch[3] ?? '').trim();
+    const deduped = uniqueLabel(existing || `Code example ${preCount}`, usedPreLabels);
+    const updatedAttrs = attrs.replace(
+      /\baria-label\s*=\s*("([^"]*)"|'([^']*)')/i,
+      `aria-label="${escapeAttr(deduped)}"`
+    );
+    return `<pre${updatedAttrs}>`;
+  }
+  const fallback = uniqueLabel(`Code example ${preCount}`, usedPreLabels);
+  return `<pre${attrs} aria-label="${escapeAttr(fallback)}">`;
+});
+---
+
+<Default><Fragment set:html={processed} /></Default>

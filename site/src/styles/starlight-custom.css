@@ -1,5 +1,111 @@
-:root {
+/* Dark theme tokens strictly scoped so light mode never inherits dark overrides. */
+:root:not([data-theme='light']),
+:root:not([data-theme='light']) ::backdrop {
+  --sl-color-white: #fafafa;
+  --sl-color-gray-1: #f4f4f5;
+  --sl-color-gray-2: #e4e4e7;
+  --sl-color-gray-3: #a1a1aa;
+  --sl-color-gray-4: #71717a;
+  --sl-color-gray-5: #27272a;
+  --sl-color-gray-6: #18181b;
+  --sl-color-black: #09090b;
+
   --sl-color-accent-low: #083344;
   --sl-color-accent: #06b6d4;
   --sl-color-accent-high: #67e8f9;
+
+  --sl-color-text: #e4e4e7;
+  --sl-color-text-accent: #67e8f9;
+  --sl-color-text-invert: #083344;
+  --sl-color-bg: #09090b;
+  --sl-color-bg-nav: #18181b;
+  --sl-color-bg-sidebar: #18181b;
+  --sl-color-bg-inline-code: #27272a;
+  --sl-color-bg-accent: #67e8f9;
+  --sl-color-hairline-light: #71717a;
+  --sl-color-hairline: #71717a;
+  --sl-color-hairline-shade: #09090b;
+}
+
+/* Complete WCAG 2.2 AA light palette matching watchdog's cyan accent family. */
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --sl-color-white: #18181b;
+  --sl-color-gray-1: #18181b;
+  --sl-color-gray-2: #27272a;
+  --sl-color-gray-3: #3f3f46;
+  --sl-color-gray-4: #52525b;
+  --sl-color-gray-5: #d4d4d8;
+  --sl-color-gray-6: #f4f4f5;
+  --sl-color-gray-7: #fafafa;
+  --sl-color-black: #ffffff;
+
+  --sl-color-orange-high: #9a3412;
+  --sl-color-orange-low: #ffedd5;
+  --sl-color-green-high: #166534;
+  --sl-color-green-low: #dcfce7;
+  --sl-color-blue-high: #1e40af;
+  --sl-color-blue-low: #dbeafe;
+  --sl-color-purple-high: #6b21a8;
+  --sl-color-purple-low: #f3e8ff;
+  --sl-color-red-high: #991b1b;
+  --sl-color-red-low: #fee2e2;
+
+  --sl-color-accent-low: #cffafe;
+  --sl-color-accent: #0e7490;
+  --sl-color-accent-high: #164e63;
+
+  --sl-color-text: #18181b;
+  --sl-color-text-accent: #0e7490;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #f4f4f5;
+  --sl-color-bg-sidebar: #f4f4f5;
+  --sl-color-bg-inline-code: #f4f4f5;
+  --sl-color-bg-accent: #0e7490;
+  --sl-color-hairline-light: #71717a;
+  --sl-color-hairline: #71717a;
+  --sl-color-hairline-shade: #d4d4d8;
+}
+
+/* SC 1.4.10 reflow & keyboard-scrollable content regions */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+:not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+.sl-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+}
+
+.sl-table-scroll > table {
+  margin-block: 0;
+}
+
+/* SC 2.5.8 minimum 24x24 target sizes & visible focus indicators */
+header a,
+header button,
+nav a,
+footer a,
+.social-icons a {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+.sl-table-scroll:focus-visible,
+pre[role='region']:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
 }

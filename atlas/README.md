@@ -1,19 +1,22 @@
 # watchdog: how it works
 
-Mapped at 2026-12-05 from commit 45b5c6d by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit a46b14f by Atlas 1.28.0.
 
 ## What this is
 
-8 parts, mostly PowerShell (39 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 2 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.
+8 parts, mostly PowerShell (40 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.
 
-## What changed since 2026-11-24 (10f8e92)
+## What changed since 2026-12-05 (45b5c6d)
 
-Nothing structural changed since 2026-11-24; 1 file added and 30 changed content.
+- OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`41 1 * * 0`), Sunday at 01:41 UTC; or by hand. It runs no file this map can see.
+- site/ is now read by CONTRIBUTING.md.
+- 6 files added and 19 changed content, across 5 parts.
 
 ## What comes in
 
 1. **ci.** On a pull request touching 10 paths; on a push touching 10 paths; or by hand. Runs verify.ps1.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. On main, it runs site/astro.config.mjs and site/src/.
+3. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 1 * * 0`), Sunday at 01:41 UTC; or by hand. Runs no file this map can see.
 
 ## What happens through ci
 
@@ -27,6 +30,8 @@ ci writes nothing this map can see.
 ## The other doors
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/ on main, and deploys the site on main.
+
+**OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
 ## What breaks what
 
