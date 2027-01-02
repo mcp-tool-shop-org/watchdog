@@ -148,8 +148,21 @@ Describe 'Site WCAG 2.2 AA CSS and contrast ratios' {
   }
 }
 
-Describe 'Built site HTML accessibility verification' -Skip:(-not (Test-Path (Join-Path (Split-Path $PSScriptRoot -Parent) 'site\dist'))) {
+Describe 'CI docs site build and HTML gate wiring' {
+  It 'triggers CI on site/** and builds site/dist before Pester HTML checks' {
+    $ciPath = Join-Path $script:RepoRoot '.github\workflows\ci.yml'
+    $ci = Get-Content -LiteralPath $ciPath -Raw
+    $ci | Should -Match "'site/\*\*'"
+    $buildIdx = $ci.IndexOf('npm run build')
+    $pesterIdx = $ci.IndexOf('./verify.ps1')
+    $buildIdx | Should -BeGreaterThan -1
+    $pesterIdx | Should -BeGreaterThan $buildIdx
+  }
+}
+
+Describe 'Built site HTML accessibility verification' -Skip:((-not $env:CI) -and (-not (Test-Path (Join-Path (Split-Path $PSScriptRoot -Parent) 'site\dist')))) {
   It 'renders empty alt on Starlight logo img, unique table region labels, and focusable unique pre regions' {
+    (Test-Path -LiteralPath $script:DistDir) | Should -BeTrue -Because 'site/dist must be built before running HTML accessibility verification'
     $htmlFiles = Get-ChildItem -LiteralPath $script:DistDir -Filter '*.html' -Recurse
     $htmlFiles.Count | Should -BeGreaterThan 0
 
