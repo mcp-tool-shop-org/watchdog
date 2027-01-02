@@ -1,24 +1,28 @@
 # watchdog: how it works
 
-Mapped at 2026-12-29 from commit b89ca78 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 04fcfe0 by Atlas 1.28.0.
 
 ## What this is
 
-8 parts, mostly PowerShell (41 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; ci and Deploy site to GitHub Pages each reach 1 part, and ci is followed because a pull request goes through it. It deploys a site to GitHub Pages.
+8 parts, mostly PowerShell (42 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; the busiest is ci, which reaches 3 parts. It deploys a site to GitHub Pages.
 
-## What changed since 2026-12-29 (a46b14f)
+## What changed since 2026-12-29 (b89ca78)
 
-Nothing structural changed since 2026-12-29; 3 files added and 11 changed content.
+- ci's pull request trigger no longer names `.github/workflows/**`, `atlas/**`, `codecov.yml`, `site/astro.config.mjs`, `site/package-lock.json`, `site/package.json`, `src/**`, `tests/**`, `verify.ps1` and `watchdog.ps1`.
+- ci's push trigger now also names `main` and `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.
+- ci now also runs site/astro.config.mjs and site/src/.
+- And 1 more change to a door.
+- 1 file added and 19 changed content, across 4 parts.
 
 ## What comes in
 
-1. **ci.** On a pull request touching 10 paths; on a push touching 10 paths; or by hand. Runs verify.ps1.
+1. **ci.** On a pull request; on a push to main touching 8 paths; or by hand. Runs verify.ps1, site/astro.config.mjs and site/src/; checks src/Watchdog/Watchdog.psd1.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. On main, it runs site/astro.config.mjs and site/src/.
 3. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 1 * * 0`), Sunday at 01:41 UTC; or by hand. Runs no file this map can see.
 
 ## What happens through ci
 
-1. The workflow runs verify.ps1 in the repository root.
+1. The workflow runs verify.ps1 in the repository root and site/astro.config.mjs and site/src/ in the site; it checks src/Watchdog/Watchdog.psd1 in src.
 2. It uploads coverage to Codecov.
 
 ## Who reads the results
@@ -33,7 +37,7 @@ ci writes nothing this map can see.
 
 ## What breaks what
 
-No part is imported by another part, and no part sits on the path of two doors.
+- **the site** is imported by no other part and sits on the path of 2 doors.
 
 origin and src hold only PowerShell files, which this map does not read, so what uses them cannot be seen.
 
@@ -65,7 +69,7 @@ People write .claude/, .github/, docs/, the repository root and site/. Nothing i
 
 ## Where to start
 
-ci runs no code this map can follow, so there is no path of files to read in order.
+ci reaches the repository root (1 file), the site (7 files) and src (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.
 
 ## What this map cannot see
 

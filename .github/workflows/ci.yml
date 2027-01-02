@@ -2,6 +2,8 @@ name: ci
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'src/**'
       - 'tests/**'
@@ -12,15 +14,6 @@ on:
       - 'site/**'
       - 'codecov.yml'
   pull_request:
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'verify.ps1'
-      - 'watchdog.ps1'
-      - '.github/workflows/**'
-      - 'atlas/**'
-      - 'site/**'
-      - 'codecov.yml'
   workflow_dispatch:
 
 concurrency:
@@ -56,12 +49,21 @@ jobs:
       - name: Build site
         working-directory: site
         run: npm run build
+      - name: Validate module manifest
+        shell: pwsh
+        run: Test-ModuleManifest -Path src/Watchdog/Watchdog.psd1 -ErrorAction Stop | Out-Null
       # Unit tests plus line coverage of src/Watchdog/Private and src/Watchdog/Public only. verify.ps1 fails the step below 90%.
       - name: Pester (no GPU) with coverage
         shell: pwsh
         run: |
-          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-          Install-Module Pester -Force -SkipPublisherCheck -MinimumVersion 5.5.0 -Scope CurrentUser
+          if (-not (Get-Module Pester -ListAvailable | Where-Object { $_.Version -ge [version]'5.5.0' -and $_.Version -le [version]'6.99.99' })) {
+            if (Get-Command Install-PSResource -ErrorAction SilentlyContinue) {
+              Install-PSResource -Name Pester -Version '[5.5.0,6.99.99]' -Scope CurrentUser -TrustRepository -Quiet
+            } else {
+              Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+              Install-Module Pester -Force -MinimumVersion 5.5.0 -MaximumVersion 6.99.99 -Scope CurrentUser
+            }
+          }
           ./verify.ps1 -Coverage -MinCoverage 90
       # The codecov job uploads this from a job of its own, so the OIDC token never sits beside the tests.
       - name: Save coverage for Codecov

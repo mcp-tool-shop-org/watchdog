@@ -1,4 +1,4 @@
-BeforeAll {
+﻿BeforeAll {
   . (Join-Path $PSScriptRoot 'Helpers.ps1')
   Import-Module (Join-Path $script:WatchdogModule 'Watchdog.psd1') -Force
 }
@@ -11,16 +11,10 @@ Describe 'Get-WatchdogStatus' {
     $script:stCfg = New-WatchdogTestConfig -Root $script:stRoot
   }
 
-  AfterEach {
-    InModuleScope Watchdog {
-      Remove-Item function:script:nvidia-smi -ErrorAction SilentlyContinue
-    }
-  }
-
   It 'reports a live watchdog with exit 0 and one line when -Brief' {
     InModuleScope Watchdog -Parameters @{ Root = $script:stRoot; Cfg = $script:stCfg } {
       param($Root, $Cfg)
-      function script:nvidia-smi { '10000, 32607' }
+      Mock Invoke-WatchdogGpuProbe { @('10000, 32607') }
       Get-WatchdogTimestamp | Set-Content (Get-WatchdogPaths -Root $Root).Heartbeat
       $out = @(Get-WatchdogStatus -ConfigPath $Cfg -Brief)
       $LASTEXITCODE | Should -Be 0
@@ -29,10 +23,26 @@ Describe 'Get-WatchdogStatus' {
     }
   }
 
+  It 'skips nvidia-smi warning lines and degrades cleanly when the GPU probe times out' {
+    InModuleScope Watchdog -Parameters @{ Root = $script:stRoot; Cfg = $script:stCfg } {
+      param($Root, $Cfg)
+      Get-WatchdogTimestamp | Set-Content (Get-WatchdogPaths -Root $Root).Heartbeat
+      Mock Invoke-WatchdogGpuProbe { @('WARNING: driver hiccup', '12000, 32607') }
+      $out = (Get-WatchdogStatus -ConfigPath $Cfg -Brief) -join "`n"
+      $LASTEXITCODE | Should -Be 0
+      $out | Should -Match 'VRAM 12000/32607 MiB'
+
+      Mock Invoke-WatchdogGpuProbe { throw 'nvidia-smi timed out after 5 s' }
+      $outTimeout = (Get-WatchdogStatus -ConfigPath $Cfg -Brief) -join "`n"
+      $LASTEXITCODE | Should -Be 0
+      $outTimeout | Should -Match 'gpu unreadable'
+    }
+  }
+
   It 'reports a missing watchdog with the restart line and a warning when VRAM is near the ceiling' {
     InModuleScope Watchdog -Parameters @{ Root = $script:stRoot; Cfg = $script:stCfg } {
       param($Root, $Cfg)
-      function script:nvidia-smi { '31000, 32607' }
+      Mock Invoke-WatchdogGpuProbe { @('31000, 32607') }
       $out = (Get-WatchdogStatus -ConfigPath $Cfg) -join "`n"
       $LASTEXITCODE | Should -Be 1
       $out | Should -Match 'WATCHDOG NOT RUNNING'
@@ -44,7 +54,7 @@ Describe 'Get-WatchdogStatus' {
   It 'reports a stale watchdog with every sentinel it finds' {
     InModuleScope Watchdog -Parameters @{ Root = $script:stRoot; Cfg = $script:stCfg } {
       param($Root, $Cfg)
-      function script:nvidia-smi { throw 'no gpu' }
+      Mock Invoke-WatchdogGpuProbe { throw 'no gpu' }
       $p = Get-WatchdogPaths -Root $Root
       [DateTimeOffset]::UtcNow.AddHours(-3).ToString('o') | Set-Content $p.Heartbeat
       'loop died: x' | Set-Content $p.Dead
@@ -65,7 +75,7 @@ Describe 'Get-WatchdogStatus' {
   It 'emits SessionStart JSON and always exits 0 with -Hook' {
     InModuleScope Watchdog -Parameters @{ Root = $script:stRoot; Cfg = $script:stCfg } {
       param($Root, $Cfg)
-      function script:nvidia-smi { '10000, 32607' }
+      Mock Invoke-WatchdogGpuProbe { @('10000, 32607') }
       $down = Get-WatchdogStatus -ConfigPath $Cfg -Hook | ConvertFrom-Json
       $LASTEXITCODE | Should -Be 0
       $down.systemMessage | Should -Match 'NOT running'
@@ -93,17 +103,11 @@ Describe 'Start-Watchdog' {
     $script:sCfg = New-WatchdogTestConfig -Root $script:sRoot -AllowKill $true
   }
 
-  AfterEach {
-    InModuleScope Watchdog {
-      Remove-Item function:script:nvidia-smi -ErrorAction SilentlyContinue
-    }
-  }
-
   It 'launches detached and verifies the heartbeat' {
     InModuleScope Watchdog -Parameters @{ Root = $script:sRoot; Cfg = $script:sCfg } {
       param($Root, $Cfg)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '1000' }
+      Mock Invoke-WatchdogGpuProbe { @('1000') }
       Mock Start-Process { Get-WatchdogTimestamp | Set-Content $script:T.Heartbeat }
       Mock Start-Sleep { }
       $out = (Start-Watchdog -ConfigPath $Cfg) -join "`n"
@@ -120,7 +124,7 @@ Describe 'Start-Watchdog' {
     InModuleScope Watchdog -Parameters @{ Root = $noKillRoot; Cfg = $noKillCfg } {
       param($Root, $Cfg)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '1000' }
+      Mock Invoke-WatchdogGpuProbe { @('1000') }
       Mock Start-Process { Get-WatchdogTimestamp | Set-Content $script:T.Heartbeat }
       Mock Start-Sleep { }
       $out = (Start-Watchdog -ConfigPath $Cfg -AllowKill) -join "`n"
@@ -136,7 +140,7 @@ Describe 'Start-Watchdog' {
     InModuleScope Watchdog -Parameters @{ Root = $script:sRoot; Cfg = $script:sCfg } {
       param($Root, $Cfg)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '1000' }
+      Mock Invoke-WatchdogGpuProbe { @('1000') }
       Get-WatchdogTimestamp | Set-Content $script:T.Heartbeat
       $script:sawStopInSleep = $false
       Mock Start-Sleep {
@@ -157,7 +161,7 @@ Describe 'Start-Watchdog' {
     InModuleScope Watchdog -Parameters @{ Root = $script:sRoot; Cfg = $script:sCfg } {
       param($Root, $Cfg)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '1000' }
+      Mock Invoke-WatchdogGpuProbe { @('1000') }
       New-Item -ItemType Directory -Path $Root -Force | Out-Null
       [DateTimeOffset]::UtcNow.AddMinutes(-30).ToString('o') | Set-Content $script:T.Heartbeat
       'old trip' | Set-Content $script:T.Trip
@@ -173,7 +177,7 @@ Describe 'Start-Watchdog' {
   It 'refuses to start into a job it would kill (exit 3) unless -Force' {
     InModuleScope Watchdog -Parameters @{ Root = $script:sRoot; Cfg = $script:sCfg } {
       param($Root, $Cfg)
-      function script:nvidia-smi { '31500' }
+      Mock Invoke-WatchdogGpuProbe { @('WARNING: driver note', '31500') }
       Mock Start-Process { }
       Start-Watchdog -ConfigPath $Cfg 2>$null
       $LASTEXITCODE | Should -Be 3
@@ -189,11 +193,29 @@ Describe 'Start-Watchdog' {
     }
   }
 
+  It 'launches cleanly when the preflight GPU probe times out and respects configured StaleSec' {
+    $customRoot = Get-WatchdogTestDir ('start-stale-' + [guid]::NewGuid().ToString('N'))
+    $customCfg = New-WatchdogTestConfig -Root $customRoot -AllowKill $true -StaleSec 45
+    InModuleScope Watchdog -Parameters @{ Root = $customRoot; Cfg = $customCfg } {
+      param($Root, $Cfg)
+      $script:T = Get-WatchdogPaths -Root $Root
+      Mock Invoke-WatchdogGpuProbe { throw 'nvidia-smi timed out after 5 s' }
+      # 25s old heartbeat is STALE under hardcoded 15s, but RUNNING under StaleSec=45.
+      [DateTimeOffset]::UtcNow.AddSeconds(-25).ToString('o') | Set-Content $script:T.Heartbeat
+      Mock Start-Sleep { Remove-Item $script:T.Heartbeat -ErrorAction SilentlyContinue }
+      Mock Start-Process { Get-WatchdogTimestamp | Set-Content $script:T.Heartbeat }
+      $out = (Start-Watchdog -ConfigPath $Cfg) -join "`n"
+      $LASTEXITCODE | Should -Be 0
+      $out | Should -Match 'requesting stop via sentinel'
+      $out | Should -Match 'watchdog UP'
+    }
+  }
+
   It 'refuses a second loop when the old one will not stop (exit 4)' {
     InModuleScope Watchdog -Parameters @{ Root = $script:sRoot; Cfg = $script:sCfg } {
       param($Root, $Cfg)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '1000' }
+      Mock Invoke-WatchdogGpuProbe { @('1000') }
       New-Item -ItemType Directory -Path $Root -Force | Out-Null
       Get-WatchdogTimestamp | Set-Content $script:T.Heartbeat
       $script:Clock = Get-Date
@@ -209,7 +231,7 @@ Describe 'Start-Watchdog' {
   It 'reports a launch that never produced a heartbeat (exit 5)' {
     InModuleScope Watchdog -Parameters @{ Root = $script:sRoot; Cfg = $script:sCfg } {
       param($Root, $Cfg)
-      function script:nvidia-smi { '1000' }
+      Mock Invoke-WatchdogGpuProbe { @('1000') }
       $script:Clock = Get-Date
       Mock Get-Date { $script:Clock = $script:Clock.AddSeconds(5); $script:Clock }
       Mock Start-Sleep { }
@@ -258,6 +280,19 @@ Describe 'Stop-Watchdog' {
       Mock Start-Sleep { Get-WatchdogTimestamp | Set-Content $script:T.Heartbeat }
       Stop-Watchdog -ConfigPath $Cfg -StopWaitSec 10 2>$null
       $LASTEXITCODE | Should -Be 4
+    }
+  }
+
+  It 'stops a live loop respecting configured StaleSec' {
+    $customRoot = Get-WatchdogTestDir ('stop-stale-' + [guid]::NewGuid().ToString('N'))
+    $customCfg = New-WatchdogTestConfig -Root $customRoot -StaleSec 45
+    InModuleScope Watchdog -Parameters @{ Root = $customRoot; Cfg = $customCfg } {
+      param($Root, $Cfg)
+      $script:T = Get-WatchdogPaths -Root $Root
+      [DateTimeOffset]::UtcNow.AddSeconds(-25).ToString('o') | Set-Content $script:T.Heartbeat
+      Mock Start-Sleep { Remove-Item $script:T.Heartbeat -ErrorAction SilentlyContinue }
+      ((Stop-Watchdog -ConfigPath $Cfg) -join "`n") | Should -Match 'old watchdog stopped'
+      $LASTEXITCODE | Should -Be 0
     }
   }
 

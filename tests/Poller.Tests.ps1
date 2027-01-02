@@ -183,5 +183,11 @@ Describe 'Get-WatchdogPaths' {
     foreach ($leaf in @($p.Csv, $p.Kill, $p.Trip, $p.Stop, $p.Heartbeat, $p.Dead, $p.NoTarget, $p.Console, $p.Crash)) {
       Test-WatchdogPathUnderRoot -Root $root -Path $leaf | Should -BeTrue
     }
+    Test-WatchdogPathUnderRoot -Root $root -Path $root | Should -BeTrue
+  }
+
+  It 'rejects sibling paths that only share a string prefix with Root' {
+    Test-WatchdogPathUnderRoot -Root 'C:\watchdog-state' -Path 'C:\watchdog-state-evil\_watchdog_log.csv' | Should -BeFalse
+    Test-WatchdogPathUnderRoot -Root 'C:\watchdog-state\' -Path 'C:\watchdog-state2\file.txt' | Should -BeFalse
   }
 }

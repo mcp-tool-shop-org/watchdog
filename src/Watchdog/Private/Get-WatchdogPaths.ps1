@@ -19,7 +19,11 @@ function Get-WatchdogPaths([string]$Root) {
 
 function Test-WatchdogPathUnderRoot {
   param([string]$Root, [string]$Path)
+  $sep = [System.IO.Path]::DirectorySeparatorChar
   $rootFull = [System.IO.Path]::GetFullPath($Root).TrimEnd('\', '/')
-  $pathFull = [System.IO.Path]::GetFullPath($Path)
-  return $pathFull.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)
+  $pathFull = [System.IO.Path]::GetFullPath($Path).TrimEnd('\', '/')
+  if ($pathFull.Equals($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+    return $true
+  }
+  return $pathFull.StartsWith($rootFull + $sep, [System.StringComparison]::OrdinalIgnoreCase)
 }

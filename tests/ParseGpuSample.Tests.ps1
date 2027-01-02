@@ -54,3 +54,42 @@ Describe 'Parse-GpuSample' {
     $g.Vram | Should -Be 31200
   }
 }
+
+Describe 'Invoke-WatchdogGpuProbe and Get-WatchdogGpuVram' {
+  It 'routes nvidia-smi through Invoke-ProcessWithTimeout with bounded timeout' {
+    Mock Invoke-ProcessWithTimeout {
+      [pscustomobject]@{ ExitCode = 0; Out = "74, 220.12, 20480`r`n"; StreamsDrained = $true }
+    }
+    $lines = Invoke-WatchdogGpuProbe -Query @('temperature.gpu', 'power.draw', 'memory.used') -TimeoutSec 5
+    $lines | Should -Be @('74, 220.12, 20480')
+    Should -Invoke Invoke-ProcessWithTimeout -Times 1 -Exactly -ParameterFilter {
+      $FileName -eq 'nvidia-smi' -and $TimeoutSec -eq 5 -and $PassThru -and
+      ($ArgumentList -join '|') -eq '--query-gpu=temperature.gpu,power.draw,memory.used|--format=csv,noheader,nounits'
+    }
+  }
+
+  It 'propagates timeout errors when nvidia-smi hangs' {
+    Mock Invoke-ProcessWithTimeout { throw 'nvidia-smi timed out after 5 s' }
+    { Invoke-WatchdogGpuProbe -Query @('memory.used') -TimeoutSec 5 } | Should -Throw '*nvidia-smi timed out after 5 s*'
+  }
+
+  It 'throws on non-zero exit code or undrained streams' {
+    Mock Invoke-ProcessWithTimeout { [pscustomobject]@{ ExitCode = 2; Out = ''; StreamsDrained = $true } }
+    { Invoke-WatchdogGpuProbe -Query @('memory.used') } | Should -Throw '*nvidia-smi exited 2*'
+
+    Mock Invoke-ProcessWithTimeout { [pscustomobject]@{ ExitCode = 0; Out = ''; StreamsDrained = $false } }
+    { Invoke-WatchdogGpuProbe -Query @('memory.used') } | Should -Throw '*stream was not drained*'
+  }
+
+  It 'filters warning lines in Get-WatchdogGpuVram with and without -IncludeTotal' {
+    Mock Invoke-WatchdogGpuProbe { @('WARNING: driver note', '12345.2, 32607.0') }
+    $both = Get-WatchdogGpuVram -IncludeTotal -TimeoutSec 5
+    $both.UsedMiB | Should -Be 12346
+    $both.TotalMiB | Should -Be 32607
+
+    Mock Invoke-WatchdogGpuProbe { @('WARNING: driver note', '8191.4') }
+    $usedOnly = Get-WatchdogGpuVram -TimeoutSec 5
+    $usedOnly.UsedMiB | Should -Be 8192
+    $usedOnly.TotalMiB | Should -BeNullOrEmpty
+  }
+}

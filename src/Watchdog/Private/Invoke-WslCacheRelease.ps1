@@ -23,7 +23,7 @@ function Test-WslCacheReleaseNeeded {
 
 function Get-WslHostMemory {
   # Windows-side read only. Never starts or wakes the WSL VM.
-  $os = Get-CimInstance Win32_OperatingSystem
+  $os = Get-CimInstance -ClassName Win32_OperatingSystem -Property FreePhysicalMemory, TotalVisibleMemorySize
   $vm = Get-Process -Name vmmemWSL -ErrorAction SilentlyContinue
   $wslBytes = if ($vm) { ($vm | Measure-Object WorkingSet64 -Sum).Sum } else { 0 }
   [pscustomobject]@{

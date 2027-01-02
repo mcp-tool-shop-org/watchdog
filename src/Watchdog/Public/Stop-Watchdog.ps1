@@ -15,27 +15,17 @@ function Stop-Watchdog {
     return
   }
   $paths = Get-WatchdogPaths -Root $cfg.Root
-  $hb = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec 15
-  if ($hb.State -ne 'RUNNING') {
-    Write-Output "no live watchdog to stop (state=$($hb.State))."
-    $global:LASTEXITCODE = 0
+  $stopRes = Stop-WatchdogLoopAndWait -Paths $paths -StaleSec $cfg.StaleSec -StopWaitSec $StopWaitSec
+  if (Test-WatchdogError $stopRes) {
+    Write-WatchdogError -ErrorObject $stopRes
+    $global:LASTEXITCODE = $stopRes.exitCode
     return
   }
-  Write-Output "watchdog is alive (heartbeat $([math]::Round($hb.AgeSec))s old) — requesting stop via sentinel..."
-  New-Item -Path $paths.Stop -ItemType File -Force | Out-Null
-  $deadline = (Get-Date).AddSeconds($StopWaitSec)
-  while ((Get-Date) -lt $deadline) {
-    $a = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec 15
-    if ($a.State -ne 'RUNNING') { break }
-    Start-Sleep -Milliseconds 500
+  foreach ($m in $stopRes.Messages) {
+    Write-Output $m
   }
-  $a = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec 15
-  if ($a.State -eq 'RUNNING') {
-    $err = New-WatchdogError -Code 'STATE_STOP_TIMEOUT' -Message "the running watchdog did not stop within ${StopWaitSec}s (heartbeat still fresh)." -Hint 'Refusing to lie about a stop. Do not launch a second loop. Inspect _watchdog_console.log.' -Retryable $true -ExitCode 4
-    Write-WatchdogError -ErrorObject $err
-    $global:LASTEXITCODE = 4
-    return
+  if (-not $stopRes.Stopped) {
+    Write-Output "no live watchdog to stop (state=$($stopRes.InitialState))."
   }
-  Write-Output "old watchdog stopped."
   $global:LASTEXITCODE = 0
 }

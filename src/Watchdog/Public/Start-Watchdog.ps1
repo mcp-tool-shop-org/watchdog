@@ -56,10 +56,7 @@
   # --- 0. refuse to start into a job we would instantly kill ---
   $vram = $null
   try {
-    $raw = (& nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>&1 | Select-Object -First 1)
-    if ("$raw" -match '^\s*(\d+(?:\.\d+)?)\s*$') {
-      $vram = [int][math]::Ceiling([double]::Parse($matches[1], [System.Globalization.CultureInfo]::InvariantCulture))
-    }
+    $vram = (Get-WatchdogGpuVram -TimeoutSec 5).UsedMiB
   } catch { }
   if ($null -ne $vram -and $vram -ge $cfg.VramKillMiB -and -not $Force) {
     $err = New-WatchdogError -Code 'STATE_VRAM_ALREADY_OVER' -Message "VRAM is ${vram} MiB, already at/over the $($cfg.VramKillMiB) MiB ceiling." -Hint "Starting now would abort the running GPU job within ~$($cfg.IntervalSec * 3)s. Cap the consumer first, or re-run with -Force to accept the kill." -Retryable $true -ExitCode 3
@@ -69,28 +66,23 @@
   }
 
   # --- 1+2. stop any live watchdog, and WAIT for it ---
-  $age = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec 15
-  if ($age.State -eq 'RUNNING') {
-    Write-Output "watchdog is alive (heartbeat $([math]::Round($age.AgeSec))s old) — requesting stop via sentinel..."
-    New-Item -Path $paths.Stop -ItemType File -Force | Out-Null
-    $deadline = (Get-Date).AddSeconds($StopWaitSec)
-    while ((Get-Date) -lt $deadline) {
-      $a = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec 15
-      if ($a.State -ne 'RUNNING') { break }
-      Start-Sleep -Milliseconds 500
+  $stopRes = Stop-WatchdogLoopAndWait -Paths $paths -StaleSec $cfg.StaleSec -StopWaitSec $StopWaitSec `
+    -TimeoutMessage "the running watchdog did not stop within ${StopWaitSec}s (heartbeat still fresh). Refusing to launch a second one." `
+    -TimeoutHint 'Do not process-match. Inspect _watchdog_console.log.'
+  if (Test-WatchdogError $stopRes) {
+    Write-WatchdogError -ErrorObject $stopRes
+    $global:LASTEXITCODE = $stopRes.exitCode
+    return
+  }
+  foreach ($m in $stopRes.Messages) {
+    Write-Output $m
+  }
+  if (-not $stopRes.Stopped) {
+    if ($stopRes.InitialState -eq 'STALE') {
+      Write-Output "stale heartbeat ($((Format-WatchdogAge $stopRes.Heartbeat.AgeSec))) — previous watchdog died hard. Clearing."
+    } else {
+      Write-Output "no watchdog running."
     }
-    $a = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec 15
-    if ($a.State -eq 'RUNNING') {
-      $err = New-WatchdogError -Code 'STATE_STOP_TIMEOUT' -Message "the running watchdog did not stop within ${StopWaitSec}s (heartbeat still fresh). Refusing to launch a second one." -Hint 'Do not process-match. Inspect _watchdog_console.log.' -Retryable $true -ExitCode 4
-      Write-WatchdogError -ErrorObject $err
-      $global:LASTEXITCODE = 4
-      return
-    }
-    Write-Output "old watchdog stopped."
-  } elseif ($age.State -eq 'STALE') {
-    Write-Output "stale heartbeat ($((Format-WatchdogAge $age.AgeSec))) — previous watchdog died hard. Clearing."
-  } else {
-    Write-Output "no watchdog running."
   }
 
   # --- 3. NOW clear the sentinels (only after the old loop is confirmed gone) ---
@@ -110,7 +102,7 @@
   # --- 5. verify it actually came up ---
   $deadline = (Get-Date).AddSeconds(20)
   while ((Get-Date) -lt $deadline) {
-    $a = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec 15
+    $a = Get-WatchdogHeartbeatState -Path $paths.Heartbeat -StaleSec $cfg.StaleSec
     if ($a.State -eq 'RUNNING') {
       Write-Output "watchdog UP — kill@ VRAM $($cfg.VramKillMiB) MiB / RAM $($cfg.RamKillPct)% / temp $($cfg.TempKillC)C, x$($cfg.BreachSamples) consecutive @ $($cfg.IntervalSec)s."
       Write-Output "guarding: $($cfg.Targets -join ', ')"

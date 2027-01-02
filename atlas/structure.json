@@ -36,7 +36,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "0115b04229cc6c3da6cb94cf21b85c7143385597d14b0b62cfa6697eaa931628",
+          "hash": "88f7d5f36e9d10e9b8a19176d0ac8947d0d7d200352aee189ed4a661369ff5ba",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -221,7 +221,7 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "a8b28adf11bc876fb49a1a063faaaef8464e08acdb3ee7d30de1e85aaf6c70ae",
+          "hash": "0e28a09fb1d90c8ff2fca57402a84c59738bf5fd293069d87287d9e880b0898e",
           "path": "verify.ps1"
         },
         {
@@ -598,7 +598,7 @@
           "path": "src/Watchdog/Private/Get-WatchdogHeartbeatState.ps1"
         },
         {
-          "hash": "ca89846026e48f21dcb944072b32b60324c0ad0b415fcc6bcc2a4189e92dc615",
+          "hash": "966398fae97d413b3bb13b623abbbe822cd136687bf155d7ab2108bc0388b9c3",
           "path": "src/Watchdog/Private/Get-WatchdogPaths.ps1"
         },
         {
@@ -610,19 +610,19 @@
           "path": "src/Watchdog/Private/Initialize-WatchdogCsv.ps1"
         },
         {
-          "hash": "16735d94375b82cf57da8c936e016d7c248b677792590318cfa5317e37cdb053",
+          "hash": "b3a724b3c1e2d8b14e70dee73260e778c31f89e9ccdb0fdba4d313fb68d2f18e",
           "path": "src/Watchdog/Private/Invoke-WatchdogLoop.ps1"
         },
         {
-          "hash": "60d09362498e1da77fd0e0cc761b8e79273c03a50d7c1d7cfd13abb9b3560a13",
+          "hash": "15a4031d71e81d6c5d2ee88b06347a6aee9a5a2447a4c17b4f9c08f66331f423",
           "path": "src/Watchdog/Private/Invoke-WslCacheRelease.ps1"
         },
         {
-          "hash": "f491e814c73a5fa783129799c383995257af3a3ce0daea6e9d298731ec2b35f2",
+          "hash": "5f024aaa1062d4ab6dada4b71e6c23c8c2dda2acf1e38d64f3b9d1219593e491",
           "path": "src/Watchdog/Private/New-WatchdogError.ps1"
         },
         {
-          "hash": "a39ff2aa9149c6812212e1aa231d5c472c9fbe3a8d1de448626ff3d74ee0bea7",
+          "hash": "4539c0633c3aab35fa95b18b86e8def5cf559f192343080a89fc57446914130f",
           "path": "src/Watchdog/Private/Parse-GpuSample.ps1"
         },
         {
@@ -634,6 +634,10 @@
           "path": "src/Watchdog/Private/Resolve-WatchdogPollLaunch.ps1"
         },
         {
+          "hash": "807139f9f9711266c8867a88dbad646e85cea56e5d15ce7500e95c2b4b085969",
+          "path": "src/Watchdog/Private/Stop-WatchdogLoopAndWait.ps1"
+        },
+        {
           "hash": "6ae4a6e7cc72bb8973877bb376555cffb48d20bd923454cc9f80283371dea453",
           "path": "src/Watchdog/Private/Update-WatchdogBreach.ps1"
         },
@@ -642,7 +646,7 @@
           "path": "src/Watchdog/Public/Get-WatchdogConfig.ps1"
         },
         {
-          "hash": "374e47767d8eafaa2ed04e0f5554becd80726730e228bd3e10573cbe0973af7b",
+          "hash": "2f41dfb68c2fc0b3ae436d094e9e921ce51679cda30c7532b26379facc52ef8b",
           "path": "src/Watchdog/Public/Get-WatchdogStatus.ps1"
         },
         {
@@ -654,15 +658,15 @@
           "path": "src/Watchdog/Public/Invoke-WatchdogPoll.ps1"
         },
         {
-          "hash": "3b49755a8246b7b44d0f166a27673dcec763f61ac658468d2830e08f3ac07a2e",
+          "hash": "bfd49c2bce1295a207d6f8afd097244f392292c858c8fe018e66c08db1f8651a",
           "path": "src/Watchdog/Public/Register-WatchdogPoll.ps1"
         },
         {
-          "hash": "f5d6fbee5faab3414873828842a1fe6c3971d383b574b5a37ef843e26747e832",
+          "hash": "b229ddc399f906926ca8d1ca19e1738859c683fbb18368a945acfa2b0f6287e3",
           "path": "src/Watchdog/Public/Start-Watchdog.ps1"
         },
         {
-          "hash": "ae17a9e74df83ad09def5e6f4b856161354b9e2a1fb2be3ef0fa489ea2612bb9",
+          "hash": "54a7cd8edf5f449d8ce43c0fcec7224632ff80f8df104b3d12d1bf5ec1d8ec47",
           "path": "src/Watchdog/Public/Stop-Watchdog.ps1"
         },
         {
@@ -678,7 +682,7 @@
           "path": "src/Watchdog/config/watchdog.example.psd1"
         },
         {
-          "hash": "b21ada51e003af96cd2ae8f40022bb147f244a7dcc2a5a05d4587b79207b459f",
+          "hash": "f66d394df0caaf4101874ed6c1d7440cecb863b69e62624a184942a8c5f479ae",
           "path": "src/Watchdog/watchdog-loop.ps1"
         },
         {
@@ -721,7 +725,7 @@
           "path": "tests/HeartbeatAge.Tests.ps1"
         },
         {
-          "hash": "486add80abb70df0c14bdf600032cd6dde9d4efe6db8b808cf80c4745ceb55c4",
+          "hash": "1652d6bb5eeeefec79ea14da1edad2e267d7849dd4e165d97b4c7be9732959f8",
           "path": "tests/Helpers.Tests.ps1"
         },
         {
@@ -733,30 +737,30 @@
           "path": "tests/Hysteresis.Tests.ps1"
         },
         {
-          "hash": "e185fa0008ce139fa0e065e3e2feb5f2ea5cfb22cefc7f324345abf267f51ec6",
+          "hash": "6dd0769c553438d5eb67bb1a634bac3a552fdc7f407bcdc15f1e74b3ca0c4881",
           "path": "tests/Lifecycle.Tests.ps1"
         },
         {
-          "hash": "2d5463a28e76b2dfb0be4cc0bc24bbe150ef1bdcba680b3a2fc91347f6bc5789",
+          "hash": "908b9360d453feda1cb0f62a2aa4736c652602dd88f0851e90f109dfc231aab3",
           "path": "tests/Loop.Tests.ps1"
         },
         {
-          "hash": "41f0b7bfdc28e54c7ec00fc3829ebc9be334026ffea525865326920aac3b6da2",
+          "hash": "06cc5f53c661c3647eae804778fedbeab58abb861b4a5fd829c88c19b6d0552c",
           "path": "tests/ParseGpuSample.Tests.ps1"
         },
         {
-          "hash": "e75a6825ad947a536581eb84c08ffe5b207264d29bc752944b3903a209c576fb",
+          "hash": "2163c9b9d587f8a751f26a83b53eaff84567f7a64442f62989c1231cef796394",
           "path": "tests/Poller.Tests.ps1"
         },
         {
-          "hash": "13af7b2d2a743739b6889c30ec8612f3ffd8679d9675b7598a2e9dbba613b563",
+          "hash": "c5b8e5c415b6d855b84d9143b08a9cb3dfed5582990d582e18f6c12fc3182cee",
           "names": [
             "site/astro.config.mjs"
           ],
           "path": "tests/SiteA11y.Tests.ps1"
         },
         {
-          "hash": "8c5e8c610e55173bd5a5e63ef4b26900e6814147cd6e36210c716064c53e8460",
+          "hash": "7b51d145ee17e852a632bb4ba1b803c1758beae3794730616fc550d8e219ae77",
           "path": "tests/StitchSecurityPerf.Tests.ps1"
         },
         {
@@ -793,7 +797,7 @@
   ],
   "doors": [
     {
-      "checksCount": 0,
+      "checksCount": 1,
       "commands": [
         {
           "dir": "",
@@ -804,12 +808,50 @@
           "step": "Atlas check"
         },
         {
+          "dir": "site",
+          "job": "test",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "test",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dependency audit (site)"
+        },
+        {
+          "dir": "site",
+          "job": "test",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build site"
+        },
+        {
           "dir": "",
           "job": "test",
           "programs": [
+            "Out-Null",
+            "Test-ModuleManifest"
+          ],
+          "step": "Validate module manifest"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "-not",
             "./verify.ps1",
+            "Get-Command",
+            "Get-Module",
             "Install-Module",
-            "Set-PSRepository"
+            "Install-PSResource",
+            "Set-PSRepository",
+            "Where-Object"
           ],
           "step": "Pester (no GPU) with coverage"
         }
@@ -835,13 +877,13 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "24"
             }
           ]
         },
@@ -875,17 +917,47 @@
           "boundary": "root",
           "depth": 0,
           "files": 1
+        },
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 7
+        },
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 1
         }
       ],
       "readers": [],
       "runs": [
         {
           "job": "test",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "test",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "job": "test",
+          "path": "src/Watchdog/Watchdog.psd1",
+          "runKind": "checks"
+        },
+        {
+          "job": "test",
           "path": "verify.ps1",
           "runKind": "executes"
         }
       ],
-      "runsCount": 1,
+      "runsCount": 4,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -900,29 +972,18 @@
       "stages": [],
       "triggers": [
         {
-          "event": "pull_request",
-          "paths": [
-            ".github/workflows/**",
-            "atlas/**",
-            "codecov.yml",
-            "site/astro.config.mjs",
-            "site/package-lock.json",
-            "site/package.json",
-            "src/**",
-            "tests/**",
-            "verify.ps1",
-            "watchdog.ps1"
-          ]
+          "event": "pull_request"
         },
         {
+          "branches": [
+            "main"
+          ],
           "event": "push",
           "paths": [
             ".github/workflows/**",
             "atlas/**",
             "codecov.yml",
-            "site/astro.config.mjs",
-            "site/package-lock.json",
-            "site/package.json",
+            "site/**",
             "src/**",
             "tests/**",
             "verify.ps1",
@@ -1204,8 +1265,8 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b89ca78d10f490628e70285a1727b3770b65c629",
-    "tracked": 97
+    "commit": "04fcfe0dd37fc773ec2a1df33a2e445229b8977f",
+    "tracked": 98
   },
   "landings": [
     {
@@ -1248,7 +1309,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door ci, job test, step Install site dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],

@@ -24,17 +24,25 @@ function Register-WatchdogPoll {
   try {
     [void][IO.Directory]::CreateDirectory([string]$cfg.Root)
   } catch {
-    throw "Root '$($cfg.Root)' could not be created as a folder, so no poll could write there: $($_.Exception.Message)"
+    Stop-WatchdogWithError -Code 'RUNTIME_ROOT_UNUSABLE' `
+      -Message "Root '$($cfg.Root)' could not be created as a folder, so no poll could write there: $($_.Exception.Message)" `
+      -Hint 'Set Root to an existing or creatable writable directory.' `
+      -Cause $_.Exception.Message
   }
   if (-not (Test-Path -LiteralPath $cfg.Root -PathType Container)) {
-    throw "Root '$($cfg.Root)' is not a folder, so no poll could write there."
+    Stop-WatchdogWithError -Code 'RUNTIME_ROOT_UNUSABLE' `
+      -Message "Root '$($cfg.Root)' is not a folder, so no poll could write there." `
+      -Hint 'Set Root to a writable directory path.'
   }
   $probeFile = Join-Path $cfg.Root ('_watchdog_write_probe_' + [guid]::NewGuid().ToString('N'))
   try {
     Set-Content -LiteralPath $probeFile -Value '' -NoNewline -ErrorAction Stop
     Remove-Item -LiteralPath $probeFile -Force -ErrorAction Stop
   } catch {
-    throw "Root is not writable or the probe file could not be removed, so no poll could write there: $($_.Exception.Message)"
+    Stop-WatchdogWithError -Code 'RUNTIME_ROOT_UNUSABLE' `
+      -Message "Root is not writable or the probe file could not be removed, so no poll could write there: $($_.Exception.Message)" `
+      -Hint 'Check directory permissions on Root.' `
+      -Cause $_.Exception.Message
   } finally {
     Remove-Item -LiteralPath $probeFile -Force -ErrorAction SilentlyContinue
   }
@@ -47,7 +55,9 @@ function Register-WatchdogPoll {
   # conhost --headless so no console window flashes on every poll.
   $pwsh = Resolve-WatchdogPwshPath
   if (Test-WatchdogUnsafePathChars $pwsh) {
-    throw 'Resolved pwsh path contains control characters or quote characters and cannot be safely registered.'
+    Stop-WatchdogWithError -Code 'CONFIG_INVALID' `
+      -Message 'Resolved pwsh path contains control characters or quote characters and cannot be safely registered.' `
+      -Hint 'Install PowerShell 7 in a standard path without quotes or control characters.'
   }
   $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
   # Single-quoted PowerShell strings: double every PowerShell single-quote delimiter (' and U+2018..U+201B).
@@ -66,15 +76,22 @@ function Register-WatchdogPoll {
   try {
     Register-ScheduledTask -TaskName 'MCPToolShop.Watchdog.Poll' -TaskPath '\' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force -ErrorAction Stop | Out-Null
   } catch {
-    throw ("Task Scheduler refused to register MCPToolShop.Watchdog.Poll: {0} A task first registered from an elevated shell can only be replaced from one: run Unregister-WatchdogPoll there once, then register again." -f $_.Exception.Message)
+    Stop-WatchdogWithError -Code 'RUNTIME_TASK_REGISTER_FAILED' `
+      -Message ("Task Scheduler refused to register MCPToolShop.Watchdog.Poll: {0}" -f $_.Exception.Message) `
+      -Hint 'A task first registered from an elevated shell can only be replaced from one: run Unregister-WatchdogPoll there once, then register again.' `
+      -Cause $_.Exception.Message
   }
   $task = Get-ScheduledTask -TaskName 'MCPToolShop.Watchdog.Poll' -TaskPath '\' -ErrorAction SilentlyContinue
   if (-not $task) {
-    throw "Register-ScheduledTask returned without creating MCPToolShop.Watchdog.Poll"
+    Stop-WatchdogWithError -Code 'RUNTIME_TASK_REGISTER_FAILED' `
+      -Message 'Register-ScheduledTask returned without creating MCPToolShop.Watchdog.Poll' `
+      -Hint 'Verify Task Scheduler service health and permissions.'
   }
   $held = @($task.Actions)[0]
   if ("$($held.Execute)" -ne $conhost -or "$($held.Arguments)" -ne $arg) {
-    throw "MCPToolShop.Watchdog.Poll exists but still holds an older action ($($held.Execute)); it was not replaced."
+    Stop-WatchdogWithError -Code 'RUNTIME_TASK_REGISTER_FAILED' `
+      -Message "MCPToolShop.Watchdog.Poll exists but still holds an older action ($($held.Execute)); it was not replaced." `
+      -Hint 'Run Unregister-WatchdogPoll from an elevated shell, then register again.'
   }
   # Run it once now and require proof that this action ran a poll (a fresh stamp under Root carrying this
   # registration's token), so a task that can never start is an error here, not a silent gap.
@@ -100,7 +117,10 @@ function Unregister-WatchdogPoll {
                   $rec.FullyQualifiedErrorId -like 'CmdletizationQuery_NotFound*'
     if (-not $isNotFound) {
       $msg = $rec.Exception.Message
-      throw ("Task Scheduler refused to query MCPToolShop.Watchdog.Poll: {0} A task first registered from an elevated shell may only be inspected or removed from one: run Unregister-WatchdogPoll there once." -f $msg)
+      Stop-WatchdogWithError -Code 'RUNTIME_TASK_QUERY_FAILED' `
+        -Message ("Task Scheduler refused to query MCPToolShop.Watchdog.Poll: {0}" -f $msg) `
+        -Hint 'A task first registered from an elevated shell may only be inspected or removed from one: run Unregister-WatchdogPoll there once.' `
+        -Cause $msg
     }
   }
   if (-not $existing) {
@@ -111,7 +131,10 @@ function Unregister-WatchdogPoll {
     Unregister-ScheduledTask -TaskName 'MCPToolShop.Watchdog.Poll' -TaskPath '\' -Confirm:$false -ErrorAction Stop
   } catch {
     $rec = if ($_.Exception -is [System.Management.Automation.ActionPreferenceStopException] -and $_.Exception.ErrorRecord) { $_.Exception.ErrorRecord } else { $_ }
-    throw ("Task Scheduler refused to unregister MCPToolShop.Watchdog.Poll: {0} A task first registered from an elevated shell can only be removed from one: run Unregister-WatchdogPoll there once." -f $rec.Exception.Message)
+    Stop-WatchdogWithError -Code 'RUNTIME_TASK_UNREGISTER_FAILED' `
+      -Message ("Task Scheduler refused to unregister MCPToolShop.Watchdog.Poll: {0}" -f $rec.Exception.Message) `
+      -Hint 'A task first registered from an elevated shell can only be removed from one: run Unregister-WatchdogPoll there once.' `
+      -Cause $rec.Exception.Message
   }
   Write-Output 'unregistered scheduled task MCPToolShop.Watchdog.Poll.'
 }

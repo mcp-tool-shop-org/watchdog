@@ -1,28 +1,22 @@
-BeforeAll {
+﻿BeforeAll {
   . (Join-Path $PSScriptRoot 'Helpers.ps1')
   Import-Module (Join-Path $script:WatchdogModule 'Watchdog.psd1') -Force
 }
 
-# Every external effect is replaced inside the module: nvidia-smi is a stub function (functions win
-# over applications), Stop-Process / Get-Process / Get-CimInstance / Start-Sleep / Test-WslDistroRunning /
-# Invoke-ProcessWithTimeout are mocked. Nothing on the host is read for real, called, or killed.
+# Every external effect is replaced inside the module: Invoke-WatchdogGpuProbe, Stop-Process, Get-Process,
+# Get-CimInstance, Start-Sleep, Test-WslDistroRunning, and Invoke-ProcessWithTimeout are mocked.
+# Nothing on the host is read for real, called, or killed.
 Describe 'Invoke-WatchdogLoop' {
   BeforeEach {
     $script:loopRoot = Get-WatchdogTestDir ('loop-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $script:loopRoot -Force | Out-Null
   }
 
-  AfterEach {
-    InModuleScope Watchdog {
-      Remove-Item function:script:nvidia-smi -ErrorAction SilentlyContinue
-    }
-  }
-
   It 'logs a normal sample and stops cleanly on the STOP file' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '50, 100.0, 10000' }
+      Mock Invoke-WatchdogGpuProbe { @('50, 100.0, 10000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Start-Sleep { New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null }
@@ -41,7 +35,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '60, 300.0, 31500' }
+      Mock Invoke-WatchdogGpuProbe { @('60, 300.0, 31500') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @([pscustomobject]@{ Id = 4242; Path = 'C:\t\python.exe' }, [pscustomobject]@{ Id = 7; Path = 'C:\other\python.exe' }) }
       Mock Get-VramHolders { 'holders: python(pid 4242)=30000MiB' }
@@ -62,7 +56,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '90, 300.0, 1000' }
+      Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 1000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -86,7 +80,7 @@ Describe 'Invoke-WatchdogLoop' {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
       $pattern = 'python "my train.py" | tee out; --tag=''a b'''
-      function script:nvidia-smi { '90, 300.0, 1000' }
+      Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 1000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -110,7 +104,7 @@ Describe 'Invoke-WatchdogLoop' {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
       $pattern = '--signal=0 -e train.py'
-      function script:nvidia-smi { '90, 300.0, 1000' }
+      Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 1000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -134,7 +128,7 @@ Describe 'Invoke-WatchdogLoop' {
       foreach ($consent in @($false, 'true')) {
         $sub = Join-Path $Root ('noconsent-' + [guid]::NewGuid().ToString('N'))
         $script:T = Get-WatchdogPaths -Root $sub
-        function script:nvidia-smi { '90, 300.0, 31500' }
+        Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 31500') }
         Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
         Mock Get-Process { @([pscustomobject]@{ Id = 4242; Path = 'C:\t\python.exe' }) }
         Mock Get-VramHolders { 'holders: python(pid 4242)=30000MiB' }
@@ -161,7 +155,7 @@ Describe 'Invoke-WatchdogLoop' {
       $script:T = Get-WatchdogPaths -Root $Root
       $script:testClock = [DateTimeOffset]::Parse('2026-11-24T12:00:00.000Z')
       $script:hbStates = [System.Collections.Generic.List[object]]::new()
-      function script:nvidia-smi { '90, 300.0, 31500' }
+      Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 31500') }
       Mock Get-WatchdogTimestamp { $script:testClock.ToString('yyyy-MM-ddTHH:mm:ss.fffZ') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
@@ -198,7 +192,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '40, 100.0, 1000' }
+      Mock Invoke-WatchdogGpuProbe { @('40, 100.0, 1000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 3355443 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -219,7 +213,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '90, 300.0, 1000' }
+      Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 1000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -240,7 +234,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '90, 300.0, 1000' }
+      Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 1000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -259,7 +253,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '90, 300.0, 1000' }
+      Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 1000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -279,7 +273,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '90, 300.0, 1000' }
+      Mock Invoke-WatchdogGpuProbe { @('90, 300.0, 1000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -299,7 +293,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '40, 100.0, 32000' }
+      Mock Invoke-WatchdogGpuProbe { @('40, 100.0, 32000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Get-VramHolders { 'holders: none reported >0' }
@@ -315,7 +309,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { 'Unable to determine the device handle' }
+      Mock Invoke-WatchdogGpuProbe { @('Unable to determine the device handle') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Start-Sleep { New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null }
@@ -331,7 +325,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '50, 100.0, 10000' }
+      Mock Invoke-WatchdogGpuProbe { @('50, 100.0, 10000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Start-Sleep { New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null }
@@ -356,7 +350,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '50, 100.0, 10000' }
+      Mock Invoke-WatchdogGpuProbe { @('50, 100.0, 10000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       [IO.File]::WriteAllText($script:T.Csv, "timestamp,gpu_temp_c,gpu_power_w,vram_mib,ram_pct,ram_gb,sd_python_pids,state`n")
@@ -396,7 +390,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '50, 100.0, 10000' }
+      Mock Invoke-WatchdogGpuProbe { @('50, 100.0, 10000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Start-Sleep { New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null }
@@ -423,7 +417,7 @@ Describe 'Invoke-WatchdogLoop' {
     InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
-      function script:nvidia-smi { '50, 100.0, 10000' }
+      Mock Invoke-WatchdogGpuProbe { @('50, 100.0, 10000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @() }
       Mock Start-Sleep { throw 'boom' }
@@ -431,6 +425,126 @@ Describe 'Invoke-WatchdogLoop' {
       Invoke-WatchdogLoop -Config $cfg
       Get-Content $script:T.Dead -Raw | Should -Match 'loop died: boom'
       Get-Content $script:T.Kill -Raw | Should -Match 'watchdog DEAD — loop died: boom'
+    }
+  }
+
+  It 'uses filtered CIM property projections and accounts for elapsed sample time before sleeping' {
+    InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
+      param($Root)
+      $script:T = Get-WatchdogPaths -Root $Root
+      $script:recordedSleepMs = -1
+      Mock Invoke-WatchdogGpuProbe {
+        [System.Threading.Thread]::Sleep(150)
+        @('50, 100.0, 10000')
+      }
+      Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
+      Mock Get-Process { @() }
+      Mock Start-Sleep {
+        $script:recordedSleepMs = $Milliseconds
+        New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null
+      }
+      $cfg = [pscustomobject]@{ Root = $Root; Targets = @(); IntervalSec = 2; RamKillPct = 90; VramKillMiB = 31200; TempKillC = 87; BreachSamples = 3; WslDistro = 'Ubuntu'; WslKillPattern = '' }
+      Invoke-WatchdogLoop -Config $cfg
+      Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter { $ClassName -eq 'Win32_OperatingSystem' -and ($Property -contains 'TotalVisibleMemorySize') }
+      Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter { $ClassName -eq 'Win32_OperatingSystem' -and ($Property -contains 'FreePhysicalMemory') }
+      $script:recordedSleepMs | Should -BeGreaterOrEqual 0
+      $script:recordedSleepMs | Should -BeLessThan 1950
+    }
+  }
+
+  It 'clamps sleep to 0 ms and logs sample_error when a hung nvidia-smi probe times out' {
+    InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
+      param($Root)
+      $script:T = Get-WatchdogPaths -Root $Root
+      $script:recordedSleepMs = -1
+      Mock Invoke-WatchdogGpuProbe {
+        [System.Threading.Thread]::Sleep(1050)
+        throw 'nvidia-smi timed out after 5 s'
+      }
+      Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
+      Mock Get-Process { @() }
+      Mock Start-Sleep {
+        $script:recordedSleepMs = $Milliseconds
+        New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null
+      }
+      $cfg = [pscustomobject]@{ Root = $Root; Targets = @(); IntervalSec = 1; StaleSec = 15; RamKillPct = 90; VramKillMiB = 31200; TempKillC = 87; BreachSamples = 3; WslDistro = 'Ubuntu'; WslKillPattern = '' }
+      Invoke-WatchdogLoop -Config $cfg
+      $script:recordedSleepMs | Should -Be 0
+      (Get-Content $script:T.Csv)[-1] | Should -Match ',sample_error$'
+      $log = Get-Content $script:T.Kill -Raw
+      $log | Should -Match 'watchdog sample error: nvidia-smi timed out after 5 s'
+      $log | Should -Match 'watchdog stopped \(clean, STOP file\)'
+      Test-Path $script:T.Dead | Should -BeFalse
+    }
+  }
+
+  It 'matches and kills non-python configured target executables on breach' {
+    InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
+      param($Root)
+      $script:T = Get-WatchdogPaths -Root $Root
+      Mock Invoke-WatchdogGpuProbe { @('60, 300.0, 31500') }
+      Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
+      Mock Get-Process {
+        @(
+          [pscustomobject]@{ Id = 9001; Path = 'C:\tools\llama-server.exe' },
+          [pscustomobject]@{ Id = 9002; Path = 'C:\other\llama-server.exe' }
+        )
+      } -ParameterFilter { $Name -contains 'llama-server' }
+      Mock Get-VramHolders { 'holders: llama-server(pid 9001)=31500MiB' }
+      Mock Stop-Process { }
+      Mock Start-Sleep { New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null }
+      $cfg = [pscustomobject]@{ Root = $Root; Targets = @('C:\tools\llama-server.exe'); IntervalSec = 2; RamKillPct = 90; VramKillMiB = 31200; TempKillC = 87; BreachSamples = 1; AllowKill = $true; WslDistro = 'Ubuntu'; WslKillPattern = '' }
+      Invoke-WatchdogLoop -Config $cfg
+      Should -Invoke Stop-Process -Times 1 -Exactly -ParameterFilter { $Id -eq 9001 }
+      $log = Get-Content $script:T.Kill -Raw
+      $log | Should -Match 'ABORT — VRAM 31500MiB>=31200 — killed win target PID\(s\): 9001'
+      Get-Content $script:T.Trip -Raw | Should -Match 'killed win target PID\(s\): 9001'
+      Test-Path $script:T.NoTarget | Should -BeFalse
+    }
+  }
+
+  It 'does not mask Stop-Process failures and writes NO_TARGET when all kills fail' {
+    InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
+      param($Root)
+      $script:T = Get-WatchdogPaths -Root $Root
+      Mock Invoke-WatchdogGpuProbe { @('60, 300.0, 31500') }
+      Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
+      Mock Get-Process { @([pscustomobject]@{ Id = 4242; Path = 'C:\t\python.exe' }) }
+      Mock Get-VramHolders { 'holders: python(pid 4242)=31500MiB' }
+      Mock Stop-Process { throw 'Access is denied' }
+      Mock Start-Sleep { New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null }
+      $cfg = [pscustomobject]@{ Root = $Root; Targets = @('C:\t\python.exe'); IntervalSec = 2; RamKillPct = 90; VramKillMiB = 31200; TempKillC = 87; BreachSamples = 1; AllowKill = $true; WslDistro = 'Ubuntu'; WslKillPattern = '' }
+      Invoke-WatchdogLoop -Config $cfg
+      Should -Invoke Stop-Process -Times 1 -Exactly -ParameterFilter { $Id -eq 4242 }
+      $log = Get-Content $script:T.Kill -Raw
+      $log | Should -Match 'BREACH WITH NO KILLABLE TARGET'
+      $log | Should -Match 'failed to kill win PID\(s\): PID 4242 \(Access is denied\)'
+      $log | Should -Not -Match 'killed win python PID'
+      Test-Path $script:T.NoTarget | Should -BeTrue
+      Get-Content $script:T.NoTarget -Raw | Should -Match 'failed to kill win PID\(s\): PID 4242'
+    }
+  }
+
+  It 'records both succeeded and failed PIDs on partial Stop-Process failure' {
+    InModuleScope Watchdog -Parameters @{ Root = $script:loopRoot } {
+      param($Root)
+      $script:T = Get-WatchdogPaths -Root $Root
+      Mock Invoke-WatchdogGpuProbe { @('60, 300.0, 31500') }
+      Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
+      Mock Get-Process {
+        @(
+          [pscustomobject]@{ Id = 100; Path = 'C:\t\python.exe' },
+          [pscustomobject]@{ Id = 200; Path = 'C:\t\python.exe' }
+        )
+      }
+      Mock Get-VramHolders { 'holders: python(pid 200)=20000MiB' }
+      Mock Stop-Process { if ($Id -eq 200) { throw 'Access is denied' } }
+      Mock Start-Sleep { New-Item -ItemType File -Path $script:T.Stop -Force | Out-Null }
+      $cfg = [pscustomobject]@{ Root = $Root; Targets = @('C:\t\python.exe'); IntervalSec = 2; RamKillPct = 90; VramKillMiB = 31200; TempKillC = 87; BreachSamples = 1; AllowKill = $true; WslDistro = 'Ubuntu'; WslKillPattern = '' }
+      Invoke-WatchdogLoop -Config $cfg
+      $log = Get-Content $script:T.Kill -Raw
+      $log | Should -Match 'ABORT — VRAM 31500MiB>=31200 — killed win python PID\(s\): 100 \| failed to kill win PID\(s\): PID 200 \(Access is denied\)'
+      Test-Path $script:T.NoTarget | Should -BeFalse
     }
   }
 }
@@ -448,13 +562,12 @@ Describe 'watchdog-loop.ps1 consent and detect-only mode' {
   }
 
   AfterEach {
-    Remove-Item function:script:nvidia-smi -ErrorAction SilentlyContinue
     Remove-Variable -Name WatchdogLoopTestState -Scope Global -ErrorAction SilentlyContinue
   }
 
   It 'starts and produces a live heartbeat when AllowKill = $false in config' {
     $cfgPath = New-WatchdogTestConfig -Root $script:wdRoot -AllowKill $false
-    function script:nvidia-smi { '50, 100.0, 10000' }
+    Mock Invoke-WatchdogGpuProbe { @('50, 100.0, 10000') }
     Mock Start-Transcript { }
     Mock Stop-Transcript { }
     Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
@@ -476,7 +589,7 @@ Describe 'watchdog-loop.ps1 consent and detect-only mode' {
 
   It 'runs in detect-only mode without consent: kills nothing, logs kill skipped: no consent, and keeps looping' {
     $cfgPath = New-WatchdogTestConfig -Root $script:wdRoot -AllowKill $false
-    function script:nvidia-smi { '60, 300.0, 31500' }
+    Mock Invoke-WatchdogGpuProbe { @('60, 300.0, 31500') }
     Mock Start-Transcript { }
     Mock Stop-Transcript { }
     Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
@@ -502,7 +615,7 @@ Describe 'watchdog-loop.ps1 consent and detect-only mode' {
 
   It 'kills guarded targets when -AllowKill flag is forwarded even with AllowKill = $false in config' {
     $cfgPath = New-WatchdogTestConfig -Root $script:wdRoot -AllowKill $false
-    function script:nvidia-smi { '60, 300.0, 31500' }
+    Mock Invoke-WatchdogGpuProbe { @('60, 300.0, 31500') }
     Mock Start-Transcript { }
     Mock Stop-Transcript { }
     Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
@@ -522,7 +635,7 @@ Describe 'watchdog-loop.ps1 consent and detect-only mode' {
 
   It 'kills guarded targets when AllowKill = $true in config without -AllowKill flag' {
     $cfgPath = New-WatchdogTestConfig -Root $script:wdRoot -AllowKill $true
-    function script:nvidia-smi { '60, 300.0, 31500' }
+    Mock Invoke-WatchdogGpuProbe { @('60, 300.0, 31500') }
     Mock Start-Transcript { }
     Mock Stop-Transcript { }
     Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
