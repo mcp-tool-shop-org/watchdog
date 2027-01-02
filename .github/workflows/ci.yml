@@ -56,12 +56,12 @@ jobs:
       - name: Pester (no GPU) with coverage
         shell: pwsh
         run: |
-          if (-not (Get-Module Pester -ListAvailable | Where-Object { $_.Version -ge [version]'5.5.0' -and $_.Version -le [version]'6.99.99' })) {
+          if (-not (Get-Module Pester -ListAvailable | Where-Object { $_.Version -ge [version]'6.0.0' -and $_.Version -le [version]'6.99.99' })) {
             if (Get-Command Install-PSResource -ErrorAction SilentlyContinue) {
-              Install-PSResource -Name Pester -Version '[5.5.0,6.99.99]' -Scope CurrentUser -TrustRepository -Quiet
+              Install-PSResource -Name Pester -Version '[6.0.0,6.99.99]' -Scope CurrentUser -TrustRepository -Quiet
             } else {
               Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-              Install-Module Pester -Force -MinimumVersion 5.5.0 -MaximumVersion 6.99.99 -Scope CurrentUser
+              Install-Module Pester -Force -MinimumVersion 6.0.0 -MaximumVersion 6.99.99 -Scope CurrentUser
             }
           }
           ./verify.ps1 -Coverage -MinCoverage 90

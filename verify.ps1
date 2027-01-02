@@ -10,16 +10,16 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-if (-not (Get-Module Pester -ListAvailable | Where-Object { $_.Version -ge [version]'5.5.0' -and $_.Version -le [version]'6.99.99' })) {
+if (-not (Get-Module Pester -ListAvailable | Where-Object { $_.Version -ge [version]'6.0.0' -and $_.Version -le [version]'6.99.99' })) {
   if (Get-Command Install-PSResource -ErrorAction SilentlyContinue) {
-    Install-PSResource -Name Pester -Version '[5.5.0,6.99.99]' -Scope CurrentUser -TrustRepository -Quiet
+    Install-PSResource -Name Pester -Version '[6.0.0,6.99.99]' -Scope CurrentUser -TrustRepository -Quiet
   } else {
     Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction SilentlyContinue
-    Install-Module Pester -Force -MinimumVersion 5.5.0 -MaximumVersion 6.99.99 -Scope CurrentUser
+    Install-Module Pester -Force -MinimumVersion 6.0.0 -MaximumVersion 6.99.99 -Scope CurrentUser
   }
 }
 
-Import-Module Pester -MinimumVersion 5.5.0 -MaximumVersion 6.99.99
+Import-Module Pester -MinimumVersion 6.0.0 -MaximumVersion 6.99.99
 $cfg = New-PesterConfiguration
 $cfg.Run.Path = Join-Path $PSScriptRoot 'tests'
 $cfg.Run.Exit = $false
