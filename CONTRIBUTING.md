@@ -7,7 +7,7 @@ Thank you for contributing to `mcp-tool-shop-org/watchdog`.
 ### Prerequisites
 
 - **Windows** with **PowerShell 7+** (`pwsh`)
-- **Pester 5.5+** (`verify.ps1` installs Pester for `CurrentUser` if missing)
+- **Pester 6.x** and **PSScriptAnalyzer 1.22+** (`verify.ps1` installs bounded versions for `CurrentUser` if missing)
 - **Node.js 22+** (for Atlas boundary checks and the `site/` Astro documentation build)
 
 ### Local Verification

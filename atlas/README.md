@@ -1,22 +1,19 @@
 # watchdog: how it works
 
-Mapped at 2027-01-02 from commit 04fcfe0 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 1093728 by Atlas 1.28.0.
 
 ## What this is
 
-8 parts, mostly PowerShell (42 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; the busiest is ci, which reaches 3 parts. It deploys a site to GitHub Pages.
+8 parts, mostly PowerShell (43 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; the busiest is ci, which reaches 3 parts. It deploys a site to GitHub Pages.
 
-## What changed since 2026-12-29 (b89ca78)
+## What changed since 2027-01-02 (04fcfe0)
 
-- ci's pull request trigger no longer names `.github/workflows/**`, `atlas/**`, `codecov.yml`, `site/astro.config.mjs`, `site/package-lock.json`, `site/package.json`, `src/**`, `tests/**`, `verify.ps1` and `watchdog.ps1`.
-- ci's push trigger now also names `main` and `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.
-- ci now also runs site/astro.config.mjs and site/src/.
-- And 1 more change to a door.
-- 1 file added and 19 changed content, across 4 parts.
+- ci's push trigger now also names `PSScriptAnalyzerSettings.psd1`.
+- 2 files added and 12 changed content, across 6 parts.
 
 ## What comes in
 
-1. **ci.** On a pull request; on a push to main touching 8 paths; or by hand. Runs verify.ps1, site/astro.config.mjs and site/src/; checks src/Watchdog/Watchdog.psd1.
+1. **ci.** On a pull request; on a push to main touching 9 paths; or by hand. Runs verify.ps1, site/astro.config.mjs and site/src/; checks src/Watchdog/Watchdog.psd1.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. On main, it runs site/astro.config.mjs and site/src/.
 3. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 1 * * 0`), Sunday at 01:41 UTC; or by hand. Runs no file this map can see.
 

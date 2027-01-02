@@ -18,52 +18,31 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 2,
       "assigned": 0,
-      "changed": 19,
+      "changed": 12,
       "moved": 0,
-      "parts": 4,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "ci's pull request trigger no longer names `.github/workflows/**`, `atlas/**`, `codecov.yml`, `site/astro.config.mjs`, `site/package-lock.json`, `site/package.json`, `src/**`, `tests/**`, `verify.ps1` and `watchdog.ps1`.",
+        "sentence": "ci's push trigger now also names `PSScriptAnalyzerSettings.psd1`.",
         "subjects": [
           ".github/workflows/ci.yml"
         ]
-      },
-      {
-        "kind": "door",
-        "sentence": "ci's push trigger now also names `main` and `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "ci now also runs site/astro.config.mjs and site/src/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "site/astro.config.mjs",
-          "site/src/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 1 more change to a door.",
-        "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 19 changed content, across 4 parts.",
+        "sentence": "2 files added and 12 changed content, across 6 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b89ca78d10f490628e70285a1727b3770b65c629",
-      "generatedAt": "2026-12-29T21:02:55.192Z"
+      "commit": "04fcfe0dd37fc773ec2a1df33a2e445229b8977f",
+      "generatedAt": "2027-01-02T03:29:37.297Z"
     },
     "unchanged": false
   },
@@ -72,9 +51,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "04fcfe0dd37fc773ec2a1df33a2e445229b8977f",
+  "commit": "1093728ff9314932e5f4bb044b585c8c45b751a1",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly PowerShell (42 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; the busiest is ci, which reaches 3 parts. It deploys a site to GitHub Pages.",
+  "derived": "8 parts, mostly PowerShell (43 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; the busiest is ci, which reaches 3 parts. It deploys a site to GitHub Pages.",
   "doors": [
     {
       "checks": [
@@ -117,7 +96,7 @@
       "stages": [],
       "triggers": [
         "on a pull request",
-        "on a push to main touching 8 paths",
+        "on a push to main touching 9 paths",
         "or by hand"
       ]
     },
@@ -192,7 +171,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T03:29:37.297Z",
+  "generatedAt": "2027-01-02T13:20:56.539Z",
   "limits": [
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
@@ -216,7 +195,7 @@
   "startNote": "ci reaches the repository root (1 file), the site (7 files) and src (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 18,
+  "testFiles": 19,
   "testedBy": {},
   "testedCodeParts": 0,
   "unnamedWrites": 0,

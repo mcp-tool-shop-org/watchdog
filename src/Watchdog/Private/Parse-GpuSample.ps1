@@ -32,7 +32,9 @@ function Select-GpuCsvFields {
   return (@($lines)[0] -split ',')
 }
 
-function Parse-GpuSample([object[]]$raw) {
+function Parse-GpuSample {
+  [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '', Justification = 'Internal helper name preserved for test and incident-doc compatibility.')]
+  param([object[]]$raw)
   $f = @(Select-GpuCsvFields -Raw $raw -Pattern '^\d+(?:\.\d+)?,[^,]*,\d+(?:\.\d+)?$')
   $inv = [System.Globalization.CultureInfo]::InvariantCulture
   [pscustomobject]@{

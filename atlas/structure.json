@@ -36,7 +36,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "88f7d5f36e9d10e9b8a19176d0ac8947d0d7d200352aee189ed4a661369ff5ba",
+          "hash": "d12c140825139f1cc693ef4610639d44fa33e93892a7b34600ea6409f55049fc",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -79,7 +79,7 @@
           "path": "docs/open-decisions.md"
         },
         {
-          "hash": "452442b2bcba3f10a7582d303f2dc49587b696eaed0eb93f6710b041dfec8513",
+          "hash": "8d00c6bba2954c3d44ddf2f5bf0b083df3558ae2c7b1970da11974334aeda876",
           "path": "docs/workflow-standards.md"
         }
       ],
@@ -161,7 +161,7 @@
           "path": "CHANGELOG.md"
         },
         {
-          "hash": "ac355b0a7511e717bdc0b746bb3cf09c0c9a914534d2f9502a8bc08362965f48",
+          "hash": "ac380df6940f539633d12a85d0789bbc44831ff2fdf32036e42f26573301e09f",
           "path": "CONTRIBUTING.md"
         },
         {
@@ -171,6 +171,10 @@
         {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
           "path": "LICENSE"
+        },
+        {
+          "hash": "62ea89155719d4bc5717d63d213bd606f2dbacd8c0abad16e10185036ffdf3ed",
+          "path": "PSScriptAnalyzerSettings.psd1"
         },
         {
           "hash": "76c76a33a1ae84593bb9e179579ccaa629acedf9ea8453a64c556ef37f0fe76c",
@@ -221,7 +225,7 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "0e28a09fb1d90c8ff2fca57402a84c59738bf5fd293069d87287d9e880b0898e",
+          "hash": "f24c190e69614afd868a1fcf6f08c4ccaa1516a168ec90dc4cfa31e7da11118d",
           "path": "verify.ps1"
         },
         {
@@ -340,7 +344,7 @@
           "path": "site/src/components/MarkdownContent.astro"
         },
         {
-          "hash": "fef92fdf8d8973b85e66ed3bc6a2261bbf9c1f68913c325c817cdb3566384932",
+          "hash": "38f46793da74b51db81af8f29ca9f008c7b188d870cc585ee10530bb5f67bbe9",
           "importNames": [
             {
               "form": "import",
@@ -563,7 +567,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "2e32c705abdf0561e8d1f971f6dc5abc9cc74c9ec2cc941ffe07ef2807f17b76",
+          "hash": "d4ffb3d8b8519403e6120c2b42d15cd4bface91d3e1ccbbe695e2f1f81ab7210",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -610,11 +614,11 @@
           "path": "src/Watchdog/Private/Initialize-WatchdogCsv.ps1"
         },
         {
-          "hash": "b3a724b3c1e2d8b14e70dee73260e778c31f89e9ccdb0fdba4d313fb68d2f18e",
+          "hash": "e7f5ae106c1c0e71abad94de917b65ec29300d3565f108912f3c20e24321e41c",
           "path": "src/Watchdog/Private/Invoke-WatchdogLoop.ps1"
         },
         {
-          "hash": "15a4031d71e81d6c5d2ee88b06347a6aee9a5a2447a4c17b4f9c08f66331f423",
+          "hash": "7ef479f5809dc6a379511997d24f2688cb7b2b97e7da8d348dd8eafdb8ed1d4a",
           "path": "src/Watchdog/Private/Invoke-WslCacheRelease.ps1"
         },
         {
@@ -622,7 +626,7 @@
           "path": "src/Watchdog/Private/New-WatchdogError.ps1"
         },
         {
-          "hash": "4539c0633c3aab35fa95b18b86e8def5cf559f192343080a89fc57446914130f",
+          "hash": "bf14c590b37e328e087ceccba399f69c3b19c131db66e6adeea3c072f38204d1",
           "path": "src/Watchdog/Private/Parse-GpuSample.ps1"
         },
         {
@@ -725,7 +729,7 @@
           "path": "tests/HeartbeatAge.Tests.ps1"
         },
         {
-          "hash": "1652d6bb5eeeefec79ea14da1edad2e267d7849dd4e165d97b4c7be9732959f8",
+          "hash": "3901852b070881a5ca8b8243052880af74568ff91b388c4d6de7208012eb7d2f",
           "path": "tests/Helpers.Tests.ps1"
         },
         {
@@ -741,7 +745,11 @@
           "path": "tests/Lifecycle.Tests.ps1"
         },
         {
-          "hash": "908b9360d453feda1cb0f62a2aa4736c652602dd88f0851e90f109dfc231aab3",
+          "hash": "612f2d8a45b6178fc83300d823bf475d9bc1a69f028dd2a889c135b06b4bdb91",
+          "path": "tests/LintAndCi.Tests.ps1"
+        },
+        {
+          "hash": "19ad22a63d708d66872e14d8ea0f54c4127c09f34ad465125b204f0277ce2594",
           "path": "tests/Loop.Tests.ps1"
         },
         {
@@ -753,7 +761,7 @@
           "path": "tests/Poller.Tests.ps1"
         },
         {
-          "hash": "c5b8e5c415b6d855b84d9143b08a9cb3dfed5582990d582e18f6c12fc3182cee",
+          "hash": "e534380575565ae5d9f5a650ae3bcc5b21699cebe82dde008569ae00da15866b",
           "names": [
             "site/astro.config.mjs"
           ],
@@ -839,6 +847,14 @@
             "Test-ModuleManifest"
           ],
           "step": "Validate module manifest"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "./verify.ps1"
+          ],
+          "step": "Lint PowerShell (PSScriptAnalyzer)"
         },
         {
           "dir": "",
@@ -981,6 +997,7 @@
           "event": "push",
           "paths": [
             ".github/workflows/**",
+            "PSScriptAnalyzerSettings.psd1",
             "atlas/**",
             "codecov.yml",
             "site/**",
@@ -1265,8 +1282,8 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "04fcfe0dd37fc773ec2a1df33a2e445229b8977f",
-    "tracked": 98
+    "commit": "1093728ff9314932e5f4bb044b585c8c45b751a1",
+    "tracked": 100
   },
   "landings": [
     {
@@ -1370,6 +1387,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 18,
+  "testFiles": 19,
   "unassigned": []
 }
