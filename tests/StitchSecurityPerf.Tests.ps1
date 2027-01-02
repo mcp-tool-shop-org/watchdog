@@ -142,7 +142,7 @@ Describe 'Stitch perf: non-blocking VRAM holder attribution (5942d63e)' {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
       $script:samples = 0
-      function script:nvidia-smi { '50, 120.0, 4000' }
+      Mock Invoke-WatchdogGpuProbe { @('50, 120.0, 4000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 3355443 } }
       Mock Get-Process { @([pscustomobject]@{ Id = 1111; Path = 'C:\t\python.exe' }) }
       Mock Get-VramHolders { throw 'Get-VramHolders must not run on RAM-only breach' }
@@ -166,7 +166,7 @@ Describe 'Stitch perf: non-blocking VRAM holder attribution (5942d63e)' {
       param($Root)
       $script:T = Get-WatchdogPaths -Root $Root
       $script:samples = 0
-      function script:nvidia-smi { '92, 300.0, 8000' }
+      Mock Invoke-WatchdogGpuProbe { @('92, 300.0, 8000') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @([pscustomobject]@{ Id = 2222; Path = 'C:\t\python.exe' }) }
       Mock Get-VramHolders { throw 'Get-VramHolders must not run on TEMP-only breach' }
@@ -193,7 +193,7 @@ Describe 'Stitch perf: non-blocking VRAM holder attribution (5942d63e)' {
       $script:stopElapsedMs = -1
       $script:scanElapsedMs = -1
       $script:sw = [System.Diagnostics.Stopwatch]::StartNew()
-      function script:nvidia-smi { '65, 320.0, 31500' }
+      Mock Invoke-WatchdogGpuProbe { @('65, 320.0, 31500') }
       Mock Get-CimInstance { [pscustomobject]@{ TotalVisibleMemorySize = 67108864; FreePhysicalMemory = 33554432 } }
       Mock Get-Process { @([pscustomobject]@{ Id = 3333; Path = 'C:\t\python.exe' }) }
       Mock Stop-Process {

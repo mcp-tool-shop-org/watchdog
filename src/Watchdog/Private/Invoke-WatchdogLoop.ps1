@@ -1,4 +1,4 @@
-# OVERWATCH WATCHDOG — mimics the WSL2 guardian: it ACTS, not just logs. Samples system RAM / VRAM / GPU temp and,
+﻿# OVERWATCH WATCHDOG — mimics the WSL2 guardian: it ACTS, not just logs. Samples system RAM / VRAM / GPU temp and,
 # if any HARD ceiling is breached for $BreachSamples consecutive samples, KILLS the guarded AI interpreters (and only
 # those — never other python) plus any matching WSL training process, to ABORT the run before it pages the host or
 # overheats. Logs every sample to _watchdog_log.csv; writes _watchdog_KILL.log + the _watchdog_TRIPPED sentinel on an
@@ -54,6 +54,34 @@ function Write-LoopHeartbeat {
   }
 }
 
+function Get-WatchdogTargetProcesses {
+  param(
+    [string[]]$Targets
+  )
+  if (-not $Targets -or $Targets.Count -eq 0) { return @() }
+  $normalizedTargets = @($Targets | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+  $targetNames = @(
+    $normalizedTargets |
+      ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension($_) } |
+      Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+      Select-Object -Unique
+  )
+  if ($targetNames.Count -eq 0) { return @() }
+  $procs = @(Get-Process -Name $targetNames -ErrorAction SilentlyContinue)
+  $matched = foreach ($p in $procs) {
+    if (-not $p.Path) { continue }
+    $fullPath = try { [System.IO.Path]::GetFullPath($p.Path) } catch { $p.Path }
+    if ($normalizedTargets -contains $fullPath) {
+      [pscustomobject]@{
+        Id   = [int]$p.Id
+        Path = $fullPath
+        Name = [System.IO.Path]::GetFileNameWithoutExtension($fullPath)
+      }
+    }
+  }
+  return @($matched)
+}
+
 function Invoke-WatchdogLoop {
   param(
     [Parameter(Mandatory)]$Config,
@@ -70,6 +98,8 @@ function Invoke-WatchdogLoop {
   $WslDistro = [string]$Config.WslDistro
   $WslKillPattern = [string]$Config.WslKillPattern
   $canKill = [bool]$AllowKill -or ($Config.AllowKill -is [bool] -and $Config.AllowKill)
+  $staleSec = if ($Config.PSObject.Properties['StaleSec'] -and $Config.StaleSec -gt 0) { [int]$Config.StaleSec } else { 15 }
+  $gpuTimeoutSec = [math]::Min(5, [math]::Max(1, [int][math]::Floor($staleSec / 3)))
 
   $paths = Get-WatchdogPaths -Root $root
   if (-not (Test-Path $root)) {
@@ -85,7 +115,7 @@ function Invoke-WatchdogLoop {
   $dead = $paths.Dead
   $noTarget = $paths.NoTarget
 
-  $totalRamMB = [int]((Get-CimInstance Win32_OperatingSystem).TotalVisibleMemorySize / 1024)
+  $totalRamMB = [int]((Get-CimInstance -ClassName Win32_OperatingSystem -Property TotalVisibleMemorySize).TotalVisibleMemorySize / 1024)
   Remove-Item -LiteralPath $stop, $trip, $dead, $hb, $noTarget -EA SilentlyContinue
 
   $tsUp = Get-WatchdogTimestamp
@@ -96,13 +126,15 @@ function Invoke-WatchdogLoop {
   $exitReason = $null
   try {
     while (-not (Test-Path -LiteralPath $stop)) {
+      $sampleSw = [System.Diagnostics.Stopwatch]::StartNew()
       Write-LoopHeartbeat -HeartbeatPath $hb -KillLogPath $kill
       try {
-        $g = Parse-GpuSample (& nvidia-smi --query-gpu=temperature.gpu,power.draw,memory.used --format=csv,noheader,nounits 2>&1)
+        $g = Parse-GpuSample (Invoke-WatchdogGpuProbe -Query @('temperature.gpu', 'power.draw', 'memory.used') -TimeoutSec $gpuTimeoutSec)
         $temp = $g.Temp; $pwr = $g.Power; $vram = $g.Vram
-        $os = Get-CimInstance Win32_OperatingSystem
+        $os = Get-CimInstance -ClassName Win32_OperatingSystem -Property FreePhysicalMemory
         $ramUsedMB = $totalRamMB - [int]($os.FreePhysicalMemory / 1024); $ramPct = [int](100 * $ramUsedMB / $totalRamMB)
-        $pids = @(Get-Process python -EA SilentlyContinue | Where-Object { $targets -contains $_.Path } | Select-Object -Expand Id)
+        $matchedTargets = @(Get-WatchdogTargetProcesses -Targets $targets)
+        $pids = @($matchedTargets | ForEach-Object { $_.Id })
         $reasons = @()
         $vramBreached = ($vram -ge $VramKillMiB)
         if ($ramPct -ge $RamKillPct) { $reasons += "RAM ${ramPct}%>=${RamKillPct}%" }
@@ -118,9 +150,29 @@ function Invoke-WatchdogLoop {
             if (-not $canKill) {
               $acts += 'kill skipped: no consent'
             } else {
-              if ($pids.Count -gt 0) {
-                foreach ($pp in $pids) { Stop-Process -Id $pp -Force -EA SilentlyContinue }
-                $acts += "killed win python PID(s): $($pids -join ',')"; $killedAny = $true
+              if ($matchedTargets.Count -gt 0) {
+                $killedPids = [System.Collections.Generic.List[int]]::new()
+                $killedNames = [System.Collections.Generic.List[string]]::new()
+                $failedKills = [System.Collections.Generic.List[string]]::new()
+                foreach ($proc in $matchedTargets) {
+                  try {
+                    Stop-Process -Id $proc.Id -Force -ErrorAction Stop
+                    $killedPids.Add([int]$proc.Id)
+                    $killedNames.Add([string]$proc.Name)
+                  } catch {
+                    $killErr = ($_.Exception.Message -split "`r?`n")[0].Trim()
+                    $failedKills.Add("PID $($proc.Id) ($killErr)")
+                  }
+                }
+                if ($killedPids.Count -gt 0) {
+                  $hasNonPython = @($killedNames | Where-Object { $_ -ine 'python' }).Count -gt 0
+                  $label = if ($hasNonPython) { 'win target' } else { 'win python' }
+                  $acts += "killed $label PID(s): $($killedPids -join ',')"
+                  $killedAny = $true
+                }
+                if ($failedKills.Count -gt 0) {
+                  $acts += "failed to kill win PID(s): $($failedKills -join '; ')"
+                }
               }
               if ($WslKillPattern) {
                 # Refresh heartbeat around each short-timeout WSL step (4s+drains, 5s+drains) so aborting stays under StaleSec.
@@ -183,7 +235,8 @@ function Invoke-WatchdogLoop {
         "$(Get-WatchdogTimestamp)  watchdog sample error: $msg" | Add-Content -LiteralPath $kill
         "$(Get-WatchdogTimestamp),,,,,,,sample_error" | Add-Content -LiteralPath $csv
       }
-      Start-Sleep -Seconds $IntervalSec
+      $sleepMs = [int][math]::Max(0, [math]::Round(($IntervalSec * 1000) - $sampleSw.Elapsed.TotalMilliseconds))
+      Start-Sleep -Milliseconds $sleepMs
     }
     $exitReason = 'stop-file'
   } catch {

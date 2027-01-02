@@ -39,3 +39,19 @@ function Write-WatchdogError {
     [Console]::Error.WriteLine(($ErrorObject | Format-List * | Out-String))
   }
 }
+
+function Stop-WatchdogWithError {
+  param(
+    [Parameter(Mandatory)][string]$Code,
+    [Parameter(Mandatory)][string]$Message,
+    [string]$Hint = '',
+    [string]$Cause = '',
+    [bool]$Retryable = $false,
+    [int]$ExitCode = 1
+  )
+  $err = New-WatchdogError -Code $Code -Message $Message -Hint $Hint -Cause $Cause -Retryable $Retryable -ExitCode $ExitCode
+  Write-WatchdogError -ErrorObject $err
+  $global:LASTEXITCODE = $err.exitCode
+  $throwText = if ($Hint) { "$Message $Hint" } else { $Message }
+  throw $throwText
+}

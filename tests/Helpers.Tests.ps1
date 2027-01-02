@@ -3,6 +3,20 @@ BeforeAll {
   Import-Module (Join-Path $script:WatchdogModule 'Watchdog.psd1') -Force
 }
 
+Describe 'Watchdog.psd1 manifest' {
+  It 'passes Test-ModuleManifest and exports the documented public functions' {
+    $manifestPath = Join-Path $script:WatchdogModule 'Watchdog.psd1'
+    $m = Test-ModuleManifest -Path $manifestPath -ErrorAction Stop
+    $m.Name | Should -Be 'Watchdog'
+    $m.RootModule | Should -Be 'Watchdog.psm1'
+    $m.ExportedFunctions.Keys | Should -Contain 'Get-WatchdogStatus'
+    $m.ExportedFunctions.Keys | Should -Contain 'Start-Watchdog'
+    $m.ExportedFunctions.Keys | Should -Contain 'Stop-Watchdog'
+    $m.ExportedFunctions.Keys | Should -Contain 'Invoke-WatchdogPoll'
+    $m.ExportedFunctions.Keys | Should -Contain 'Register-WatchdogPoll'
+  }
+}
+
 Describe 'Get-WatchdogConfig' {
   It 'returns the validated config' {
     $root = Get-WatchdogTestDir 'getcfg-ok'
@@ -134,6 +148,11 @@ Describe 'WSL cache helpers' {
       [math]::Round($m.WinUsedPct) | Should -Be 80
       $m.WslGB | Should -Be 24
       $m.WslUp | Should -BeTrue
+      Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter {
+        $ClassName -eq 'Win32_OperatingSystem' -and
+        ($Property -contains 'FreePhysicalMemory') -and
+        ($Property -contains 'TotalVisibleMemorySize')
+      }
     }
   }
   It 'reports WSL as down when vmmemWSL is absent' {

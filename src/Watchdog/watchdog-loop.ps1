@@ -6,7 +6,9 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 $moduleRoot = $PSScriptRoot
-Get-ChildItem (Join-Path $moduleRoot 'Private\*.ps1') | ForEach-Object { . $_.FullName }
+if (-not (Get-Command Invoke-WatchdogLoop -CommandType Function -ErrorAction SilentlyContinue)) {
+  Get-ChildItem (Join-Path $moduleRoot 'Private\*.ps1') | ForEach-Object { . $_.FullName }
+}
 
 $config = Resolve-WatchdogConfig -Path $ConfigPath
 if (Test-WatchdogError $config) {

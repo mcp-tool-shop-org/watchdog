@@ -1,4 +1,4 @@
-# verify — unit tests only. GPU abort dogfood is tests/dogfood and is not this command.
+﻿# verify — unit tests only. GPU abort dogfood is tests/dogfood and is not this command.
 #   pwsh -File .\verify.ps1            unit tests
 #   pwsh -File .\verify.ps1 -Coverage  unit tests + line coverage of src/Watchdog/Private and src/Watchdog/Public
 #                                      only (Watchdog.psm1, watchdog.ps1 and watchdog-loop.ps1 are not measured;
@@ -10,12 +10,16 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-if (-not (Get-Module Pester -ListAvailable | Where-Object { $_.Version.Major -ge 5 })) {
-  Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction SilentlyContinue
-  Install-Module Pester -Force -SkipPublisherCheck -MinimumVersion 5.5.0 -Scope CurrentUser
+if (-not (Get-Module Pester -ListAvailable | Where-Object { $_.Version -ge [version]'6.0.0' -and $_.Version -le [version]'6.99.99' })) {
+  if (Get-Command Install-PSResource -ErrorAction SilentlyContinue) {
+    Install-PSResource -Name Pester -Version '[6.0.0,6.99.99]' -Scope CurrentUser -TrustRepository -Quiet
+  } else {
+    Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction SilentlyContinue
+    Install-Module Pester -Force -MinimumVersion 6.0.0 -MaximumVersion 6.99.99 -Scope CurrentUser
+  }
 }
 
-Import-Module Pester -MinimumVersion 5.5.0
+Import-Module Pester -MinimumVersion 6.0.0 -MaximumVersion 6.99.99
 $cfg = New-PesterConfiguration
 $cfg.Run.Path = Join-Path $PSScriptRoot 'tests'
 $cfg.Run.Exit = $false
