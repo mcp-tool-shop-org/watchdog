@@ -76,9 +76,10 @@ Describe 'Site accessibility configuration and component wiring' {
     $search | Should -Match 'MutationObserver'
     $search | Should -Match 'disconnectedCallback'
     $search | Should -Match '\.pagefind-ui__message'
-    $search | Should -Match "'role',\s*'status'"
-    $search | Should -Match "'aria-live',\s*'polite'"
-    $search | Should -Match "'aria-atomic',\s*'true'"
+    $search | Should -Match 'role="status"'
+    $search | Should -Match 'aria-live="polite"'
+    $search | Should -Match 'aria-atomic="true"'
+    $search | Should -Match 'data-search-status'
   }
 
   It 'configures MarkdownContent.astro to wrap tables in unique focusable regions and deduplicate pre labels' {

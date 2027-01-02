@@ -36,7 +36,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "d12c140825139f1cc693ef4610639d44fa33e93892a7b34600ea6409f55049fc",
+          "hash": "65b1b236373ae871d484c266e6c5d4c13d8d5933eecaaf81ba55fcab44900a3b",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -344,7 +344,7 @@
           "path": "site/src/components/MarkdownContent.astro"
         },
         {
-          "hash": "38f46793da74b51db81af8f29ca9f008c7b188d870cc585ee10530bb5f67bbe9",
+          "hash": "041e105583dbf6f3c886bf244f42b3a35aa7bd107f565587e952e27fe85c9cf5",
           "importNames": [
             {
               "form": "import",
@@ -790,6 +790,17 @@
         {
           "hash": "1126e8bed9ec07ad209a6cf508d40449cfa6311554a623fdabafd61966227d14",
           "path": "tests/fixtures/nvidia-smi-warning-then-ok.txt"
+        },
+        {
+          "entry": "contrastRatio",
+          "entryRule": 1,
+          "hash": "1dbb3c6b083994be2a471777025bb6617f93c0b198df588133e23125ef7aab49",
+          "names": [
+            "site/astro.config.mjs"
+          ],
+          "path": "tests/site-a11y.test.mjs",
+          "sequences": [],
+          "testFramework": "node --test"
         }
       ],
       "globs": [
@@ -799,6 +810,9 @@
       "name": "tests",
       "origin": "authored",
       "role": "test",
+      "testRunners": [
+        "node --test"
+      ],
       "testedBy": 0,
       "unresolvedSites": 0
     }
@@ -838,6 +852,14 @@
             "npm"
           ],
           "step": "Build site"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "node"
+          ],
+          "step": "Test built site (a11y)"
         },
         {
           "dir": "",
@@ -943,6 +965,11 @@
           "boundary": "src",
           "depth": 0,
           "files": 1
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 1
         }
       ],
       "readers": [],
@@ -969,11 +996,16 @@
         },
         {
           "job": "test",
+          "path": "tests/site-a11y.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
           "path": "verify.ps1",
           "runKind": "executes"
         }
       ],
-      "runsCount": 4,
+      "runsCount": 5,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -986,6 +1018,14 @@
         "releases": false
       },
       "stages": [],
+      "tests": [
+        {
+          "files": 1,
+          "job": "test",
+          "runner": "node --test",
+          "step": "Test built site (a11y)"
+        }
+      ],
       "triggers": [
         {
           "event": "pull_request"
@@ -1282,10 +1322,22 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "1093728ff9314932e5f4bb044b585c8c45b751a1",
-    "tracked": 100
+    "commit": "632e51498ada24a44ddfba1192ffecf9ef284294",
+    "tracked": 101
   },
   "landings": [
+    {
+      "readers": [
+        {
+          "by": "tests/site-a11y.test.mjs",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": ".github/workflows/ci.yml",
+      "writers": []
+    },
     {
       "readers": [
         {
@@ -1295,6 +1347,48 @@
         }
       ],
       "target": "site",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/site-a11y.test.mjs",
+          "call": "existsSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "tests/site-a11y.test.mjs",
+          "call": "statSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/__nonexistent_dist_for_test__",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/site-a11y.test.mjs",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/astro.config.mjs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/site-a11y.test.mjs",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/components/Search.astro",
       "writers": []
     },
     {
@@ -1317,6 +1411,18 @@
         }
       ],
       "target": "site/src/content/docs/handbook",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/site-a11y.test.mjs",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/styles/starlight-custom.css",
       "writers": []
     }
   ],
@@ -1387,6 +1493,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 19,
+  "testFiles": 20,
   "unassigned": []
 }
