@@ -67,11 +67,18 @@ Describe 'Site accessibility configuration and component wiring' {
     $cfg | Should -Match 'focusableCodeBlocksPlugin'
   }
 
-  It 'configures Search.astro with Icon import, aria-hidden kbd shortcut, and hairline border' {
+  It 'configures Search.astro with Icon import, aria-hidden kbd shortcut, hairline borders, and status live region' {
     $search = Get-Content -LiteralPath $script:SearchAstroPath -Raw
     $search | Should -Match "import\s*\{\s*Icon\s*\}\s*from\s*'@astrojs/starlight/components'"
     $search | Should -Match '<kbd[^>]*aria-hidden="true"'
     $search | Should -Match 'button\[data-open-modal\][\s\S]*?var\(--sl-color-hairline\)'
+    $search | Should -Match 'border:\s*1px solid var\(--sl-color-hairline\);'
+    $search | Should -Match 'MutationObserver'
+    $search | Should -Match 'disconnectedCallback'
+    $search | Should -Match '\.pagefind-ui__message'
+    $search | Should -Match "'role',\s*'status'"
+    $search | Should -Match "'aria-live',\s*'polite'"
+    $search | Should -Match "'aria-atomic',\s*'true'"
   }
 
   It 'configures MarkdownContent.astro to wrap tables in unique focusable regions and deduplicate pre labels' {
@@ -145,14 +152,20 @@ Describe 'Site WCAG 2.2 AA CSS and contrast ratios' {
     (Get-ContrastRatio $light['--sl-color-text-invert'] $light['--sl-color-bg-accent']) | Should -BeGreaterOrEqual 4.5
     (Get-ContrastRatio $light['--sl-color-hairline'] '#ffffff') | Should -BeGreaterOrEqual 3.0
     (Get-ContrastRatio $light['--sl-color-hairline'] '#f4f4f5') | Should -BeGreaterOrEqual 3.0
+
+    # SC 2.1.1: inner table must use display: table so focusable .sl-table-scroll owns horizontal scroll
+    $css | Should -Match '\.sl-table-scroll\s*>\s*table\s*\{[^}]*display:\s*table;'
+    $css | Should -Match '\.sl-table-scroll\s*>\s*table\s*\{[^}]*overflow:\s*visible;'
   }
 }
 
 Describe 'CI docs site build and HTML gate wiring' {
-  It 'triggers CI on site/** and builds site/dist before Pester HTML checks' {
+  It 'triggers CI on site/**, scopes cancel-in-progress to PRs, and builds site/dist before Pester HTML checks' {
     $ciPath = Join-Path $script:RepoRoot '.github\workflows\ci.yml'
     $ci = Get-Content -LiteralPath $ciPath -Raw
     $ci | Should -Match "'site/\*\*'"
+    $ci | Should -Match "cancel-in-progress:\s*\$\{\{\s*github\.event_name\s*==\s*'pull_request'\s*\}\}"
+    $ci | Should -Not -Match 'cancel-in-progress:\s*true'
     $buildIdx = $ci.IndexOf('npm run build')
     $pesterIdx = $ci.IndexOf('./verify.ps1')
     $buildIdx | Should -BeGreaterThan -1
@@ -165,6 +178,17 @@ Describe 'Built site HTML accessibility verification' -Skip:((-not $env:CI) -and
     (Test-Path -LiteralPath $script:DistDir) | Should -BeTrue -Because 'site/dist must be built before running HTML accessibility verification'
     $htmlFiles = Get-ChildItem -LiteralPath $script:DistDir -Filter '*.html' -Recurse
     $htmlFiles.Count | Should -BeGreaterThan 0
+
+    $cssFiles = Get-ChildItem -LiteralPath (Join-Path $script:DistDir '_astro') -Filter '*.css' -ErrorAction SilentlyContinue
+    $combinedCss = ($cssFiles | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n"
+    $combinedCss | Should -Match '\.sl-table-scroll>table\{[^}]*display:table'
+
+    $jsFiles = Get-ChildItem -LiteralPath (Join-Path $script:DistDir '_astro') -Filter '*.js' -ErrorAction SilentlyContinue
+    $combinedJs = ($jsFiles | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n"
+    $combinedJs | Should -Match 'MutationObserver'
+    $combinedJs | Should -Match 'pagefind-ui__message'
+    $combinedJs | Should -Match 'aria-live'
+    $combinedJs | Should -Match 'aria-atomic'
 
     foreach ($file in $htmlFiles) {
       $html = Get-Content -LiteralPath $file.FullName -Raw
