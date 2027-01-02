@@ -23,7 +23,7 @@ function Test-WslCacheReleaseNeeded {
 
 function Get-WslHostMemory {
   # Windows-side read only. Never starts or wakes the WSL VM.
-  $os = Get-CimInstance -ClassName Win32_OperatingSystem -Property FreePhysicalMemory, TotalVisibleMemorySize
+  $os = Get-CimInstance -ClassName Win32_OperatingSystem -Property FreePhysicalMemory, TotalVisibleMemorySize -OperationTimeoutSec 5
   $vm = Get-Process -Name vmmemWSL -ErrorAction SilentlyContinue
   $wslBytes = if ($vm) { ($vm | Measure-Object WorkingSet64 -Sum).Sum } else { 0 }
   [pscustomobject]@{
@@ -86,21 +86,28 @@ function Invoke-ProcessWithTimeout {
   $p = $started.Process
   $out = $started.Out
   $err = $started.Err
-  if (-not $p.WaitForExit($TimeoutSec * 1000)) {
-    try { $p.Kill($true) } catch { }
-    throw "$FileName timed out after $TimeoutSec s"
+  try {
+    if (-not $p.WaitForExit($TimeoutSec * 1000)) {
+      try { $p.Kill($true) } catch { }
+      throw "$FileName timed out after $TimeoutSec s"
+    }
+    $outOk = try { $out.Wait($StreamDrainMs) -and $out.Status -eq [System.Threading.Tasks.TaskStatus]::RanToCompletion } catch { $false }
+    $errOk = try { $err.Wait($StreamDrainMs) -and $err.Status -eq [System.Threading.Tasks.TaskStatus]::RanToCompletion } catch { $false }
+    $drained = ($outOk -and $errOk)
+    $outText = if ($outOk) { $out.Result -replace "`0", '' } else { '' }
+    $errText = if ($errOk) { $err.Result -replace "`0", '' } else { '' }
+    $exitCode = $p.ExitCode
+  } finally {
+    if ($null -ne $p -and ($p -is [System.IDisposable] -or $p.PSObject.Methods['Dispose'])) {
+      try { $p.Dispose() } catch { }
+    }
   }
-  $outOk = try { $out.Wait($StreamDrainMs) -and $out.Status -eq [System.Threading.Tasks.TaskStatus]::RanToCompletion } catch { $false }
-  $errOk = try { $err.Wait($StreamDrainMs) -and $err.Status -eq [System.Threading.Tasks.TaskStatus]::RanToCompletion } catch { $false }
-  $drained = ($outOk -and $errOk)
-  $outText = if ($outOk) { $out.Result -replace "`0", '' } else { '' }
-  $errText = if ($errOk) { $err.Result -replace "`0", '' } else { '' }
   if ($PassThru) {
-    return [pscustomobject]@{ ExitCode = $p.ExitCode; Out = $outText; StreamsDrained = $drained }
+    return [pscustomobject]@{ ExitCode = $exitCode; Out = $outText; StreamsDrained = $drained }
   }
-  if ($p.ExitCode -ne 0) {
+  if ($exitCode -ne 0) {
     $detail = if ($errOk) { $errText.Trim() } else { 'stderr stream was not drained' }
-    throw ("{0} exited {1}: {2}" -f $FileName, $p.ExitCode, $detail)
+    throw ("{0} exited {1}: {2}" -f $FileName, $exitCode, $detail)
   }
   return $outText
 }

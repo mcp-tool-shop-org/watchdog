@@ -115,7 +115,7 @@ function Invoke-WatchdogLoop {
   $dead = $paths.Dead
   $noTarget = $paths.NoTarget
 
-  $totalRamMB = [int]((Get-CimInstance -ClassName Win32_OperatingSystem -Property TotalVisibleMemorySize).TotalVisibleMemorySize / 1024)
+  $totalRamMB = [int]((Get-CimInstance -ClassName Win32_OperatingSystem -Property TotalVisibleMemorySize -OperationTimeoutSec ([uint32]$gpuTimeoutSec)).TotalVisibleMemorySize / 1024)
   Remove-Item -LiteralPath $stop, $trip, $dead, $hb, $noTarget -EA SilentlyContinue
 
   $tsUp = Get-WatchdogTimestamp
@@ -131,7 +131,7 @@ function Invoke-WatchdogLoop {
       try {
         $g = Parse-GpuSample (Invoke-WatchdogGpuProbe -Query @('temperature.gpu', 'power.draw', 'memory.used') -TimeoutSec $gpuTimeoutSec)
         $temp = $g.Temp; $pwr = $g.Power; $vram = $g.Vram
-        $os = Get-CimInstance -ClassName Win32_OperatingSystem -Property FreePhysicalMemory
+        $os = Get-CimInstance -ClassName Win32_OperatingSystem -Property FreePhysicalMemory -OperationTimeoutSec ([uint32]$gpuTimeoutSec)
         $ramUsedMB = $totalRamMB - [int]($os.FreePhysicalMemory / 1024); $ramPct = [int](100 * $ramUsedMB / $totalRamMB)
         $matchedTargets = @(Get-WatchdogTargetProcesses -Targets $targets)
         $pids = @($matchedTargets | ForEach-Object { $_.Id })
