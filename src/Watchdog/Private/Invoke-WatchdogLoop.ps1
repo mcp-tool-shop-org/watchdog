@@ -31,7 +31,7 @@ function Write-LoopHeartbeat {
   $tmp = "$full.tmp.$PID"
   $hbOk = $false
   $hbErr = ''
-  foreach ($i in 1..3) {
+  for ($attempt = 1; $attempt -le 3; $attempt++) {
     try {
       Get-WatchdogTimestamp | Set-Content -LiteralPath $tmp -ErrorAction Stop
       [System.IO.File]::Move($tmp, $full, $true)

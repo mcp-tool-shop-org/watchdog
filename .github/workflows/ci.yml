@@ -9,6 +9,7 @@ on:
       - 'tests/**'
       - 'verify.ps1'
       - 'watchdog.ps1'
+      - 'PSScriptAnalyzerSettings.psd1'
       - '.github/workflows/**'
       - 'atlas/**'
       - 'site/**'
@@ -52,6 +53,9 @@ jobs:
       - name: Validate module manifest
         shell: pwsh
         run: Test-ModuleManifest -Path src/Watchdog/Watchdog.psd1 -ErrorAction Stop | Out-Null
+      - name: Lint PowerShell (PSScriptAnalyzer)
+        shell: pwsh
+        run: ./verify.ps1 -LintOnly
       # Unit tests plus line coverage of src/Watchdog/Private and src/Watchdog/Public only. verify.ps1 fails the step below 90%.
       - name: Pester (no GPU) with coverage
         shell: pwsh
