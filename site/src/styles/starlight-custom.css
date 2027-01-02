@@ -86,7 +86,11 @@ body {
   border-radius: 0.5rem;
 }
 
+.sl-markdown-content .sl-table-scroll > table,
 .sl-table-scroll > table {
+  display: table;
+  overflow: visible;
+  width: 100%;
   margin-block: 0;
 }
 
