@@ -445,8 +445,8 @@ Describe 'Invoke-WatchdogLoop' {
       }
       $cfg = [pscustomobject]@{ Root = $Root; Targets = @(); IntervalSec = 2; RamKillPct = 90; VramKillMiB = 31200; TempKillC = 87; BreachSamples = 3; WslDistro = 'Ubuntu'; WslKillPattern = '' }
       Invoke-WatchdogLoop -Config $cfg
-      Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter { $ClassName -eq 'Win32_OperatingSystem' -and ($Property -contains 'TotalVisibleMemorySize') }
-      Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter { $ClassName -eq 'Win32_OperatingSystem' -and ($Property -contains 'FreePhysicalMemory') }
+      Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter { $ClassName -eq 'Win32_OperatingSystem' -and ($Property -contains 'TotalVisibleMemorySize') -and $OperationTimeoutSec -eq 5 }
+      Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter { $ClassName -eq 'Win32_OperatingSystem' -and ($Property -contains 'FreePhysicalMemory') -and $OperationTimeoutSec -eq 5 }
       $script:recordedSleepMs | Should -BeGreaterOrEqual 0
       $script:recordedSleepMs | Should -BeLessThan 1950
     }

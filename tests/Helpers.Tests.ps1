@@ -151,7 +151,8 @@ Describe 'WSL cache helpers' {
       Should -Invoke Get-CimInstance -Times 1 -Exactly -ParameterFilter {
         $ClassName -eq 'Win32_OperatingSystem' -and
         ($Property -contains 'FreePhysicalMemory') -and
-        ($Property -contains 'TotalVisibleMemorySize')
+        ($Property -contains 'TotalVisibleMemorySize') -and
+        $OperationTimeoutSec -eq 5
       }
     }
   }
@@ -218,6 +219,40 @@ Describe 'WSL cache helpers' {
         }
       }
       { Invoke-ProcessWithTimeout -FileName 'fake' -StreamDrainMs 100 -Launcher $launcher } | Should -Throw '*fake exited 2: stderr stream was not drained*'
+    }
+  }
+  It 'disposes the process handle on both normal exit and timeout' {
+    InModuleScope Watchdog {
+      $script:okFakeProc = [pscustomobject]@{ ExitCode = 0; DisposedCount = 0 }
+      $script:okFakeProc | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { param($ms) $true }
+      $script:okFakeProc | Add-Member -MemberType ScriptMethod -Name Dispose -Value { $this.DisposedCount++ }
+      $okLauncher = {
+        param($psi)
+        [pscustomobject]@{
+          Process = $script:okFakeProc
+          Out     = [System.Threading.Tasks.Task]::FromResult('ok')
+          Err     = [System.Threading.Tasks.Task]::FromResult('')
+        }
+      }
+      $r = Invoke-ProcessWithTimeout -FileName 'fake' -PassThru -Launcher $okLauncher
+      $r.ExitCode | Should -Be 0
+      $script:okFakeProc.DisposedCount | Should -Be 1
+
+      $script:timeoutFakeProc = [pscustomobject]@{ ExitCode = -1; DisposedCount = 0; KilledCount = 0 }
+      $script:timeoutFakeProc | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { param($ms) $false }
+      $script:timeoutFakeProc | Add-Member -MemberType ScriptMethod -Name Kill -Value { param($entireTree) $this.KilledCount++ }
+      $script:timeoutFakeProc | Add-Member -MemberType ScriptMethod -Name Dispose -Value { $this.DisposedCount++ }
+      $timeoutLauncher = {
+        param($psi)
+        [pscustomobject]@{
+          Process = $script:timeoutFakeProc
+          Out     = [System.Threading.Tasks.Task]::FromResult('')
+          Err     = [System.Threading.Tasks.Task]::FromResult('')
+        }
+      }
+      { Invoke-ProcessWithTimeout -FileName 'fake' -TimeoutSec 1 -Launcher $timeoutLauncher } | Should -Throw '*fake timed out after 1 s*'
+      $script:timeoutFakeProc.KilledCount | Should -Be 1
+      $script:timeoutFakeProc.DisposedCount | Should -Be 1
     }
   }
   It 'passes each -ArgumentList element untouched, including spaces, pipes, semicolons, and quotes' {

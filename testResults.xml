@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<test-results xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="nunit_schema_2.5.xsd" name="Pester" total="54" errors="0" failures="1" not-run="0" inconclusive="0" ignored="0" skipped="0" invalid="0" date="2027-01-02" time="04:50:35">
+  <environment user-domain="Robot" user="mikey" platform="Microsoft Windows 11 Pro Insider Preview|C:\WINDOWS|\Device\Harddisk0\Partition3" machine-name="ROBOT" clr-version="11.0.1" nunit-version="2.5.8.0" cwd="E:\AI\_worktrees\waf-watchdog" os-version="10.0.26340" />
+  <culture-info current-culture="en-US" current-uiculture="en-US" />
+  <test-suite type="TestFixture" name="Pester" executed="True" result="Failure" success="False" time="15.5011" asserts="0" description="Pester">
+    <results>
+      <test-suite type="TestFixture" name="E:\AI\_worktrees\waf-watchdog\tests\Helpers.Tests.ps1" executed="True" result="Failure" success="False" time="11.0165" asserts="0" description="E:\AI\_worktrees\waf-watchdog\tests\Helpers.Tests.ps1">
+        <results>
+          <test-suite type="TestFixture" name="Watchdog.psd1 manifest" executed="True" result="Success" success="True" time="0.2897" asserts="0" description="Watchdog.psd1 manifest">
+            <results>
+              <test-case description="passes Test-ModuleManifest and exports the documented public functions" name="Watchdog.psd1 manifest.passes Test-ModuleManifest and exports the documented public functions" time="0.2198" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Get-WatchdogConfig" executed="True" result="Success" success="True" time="0.4226" asserts="0" description="Get-WatchdogConfig">
+            <results>
+              <test-case description="returns the validated config" name="Get-WatchdogConfig.returns the validated config" time="0.1039" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="returns the structured error and its exit code" name="Get-WatchdogConfig.returns the structured error and its exit code" time="0.0203" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Resolve-WatchdogConfig edge cases" executed="True" result="Failure" success="False" time="0.5552" asserts="0" description="Resolve-WatchdogConfig edge cases">
+            <results>
+              <test-case description="refuses a config path that does not exist" name="Resolve-WatchdogConfig edge cases.refuses a config path that does not exist" time="0.0089" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="refuses a file that is not a PowerShell data file" name="Resolve-WatchdogConfig edge cases.refuses a file that is not a PowerShell data file" time="0.1189" asserts="0" success="False" result="Failure" executed="True">
+                <failure>
+                  <message>RuntimeException: You cannot call a method on a null-valued expression.</message>
+                  <stack-trace>at Resolve-WatchdogConfig, E:\AI\_worktrees\waf-watchdog\src\Watchdog\Private\Resolve-WatchdogConfig.ps1:72
+at &lt;ScriptBlock&gt;, E:\AI\_worktrees\waf-watchdog\tests\Helpers.Tests.ps1:41</stack-trace>
+                </failure>
+              </test-case>
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Get-VramHolders" executed="True" result="Success" success="True" time="1.0772" asserts="0" description="Get-VramHolders">
+            <results>
+              <test-case description="names holders by process, largest first, from the GPU counter set" name="Get-VramHolders.names holders by process, largest first, from the GPU counter set" time="0.3987" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="says when no process reports VRAM" name="Get-VramHolders.says when no process reports VRAM" time="0.0903" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="degrades to a note instead of throwing" name="Get-VramHolders.degrades to a note instead of throwing" time="0.0296" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Format-WatchdogAge" executed="True" result="Success" success="True" time="1.0965" asserts="0" description="Format-WatchdogAge">
+            <results>
+              <test-case description="formats seconds, minutes, hours, days and unreadable" name="Format-WatchdogAge.formats seconds, minutes, hours, days and unreadable" time="0.0151" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Write-WatchdogError" executed="True" result="Success" success="True" time="1.1287" asserts="0" description="Write-WatchdogError">
+            <results>
+              <test-case description="writes code, message, hint, cause and retryable to stderr, and includes the full object only with -IncludeStack" name="Write-WatchdogError.writes code, message, hint, cause and retryable to stderr, and includes the full object only with -IncludeStack" time="0.0284" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Invoke-WatchdogPoll forensics" executed="True" result="Success" success="True" time="1.2916" asserts="0" description="Invoke-WatchdogPoll forensics">
+            <results>
+              <test-case description="carries the console and crash tails into _watchdog_DEAD" name="Invoke-WatchdogPoll forensics.carries the console and crash tails into _watchdog_DEAD" time="0.1193" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="returns the config error with its exit code" name="Invoke-WatchdogPoll forensics.returns the config error with its exit code" time="0.0113" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reports NOT_RUNNING (exit 1) when there is no heartbeat at all" name="Invoke-WatchdogPoll forensics.reports NOT_RUNNING (exit 1) when there is no heartbeat at all" time="0.027" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="WSL cache helpers" executed="True" result="Success" success="True" time="9.9554" asserts="0" description="WSL cache helpers">
+            <results>
+              <test-case description="reads Windows and vmmemWSL memory from the Windows side" name="WSL cache helpers.reads Windows and vmmemWSL memory from the Windows side" time="0.1607" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reports WSL as down when vmmemWSL is absent" name="WSL cache helpers.reports WSL as down when vmmemWSL is absent" time="0.0385" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="runs a process with a timeout and returns its output" name="WSL cache helpers.runs a process with a timeout and returns its output" time="0.2463" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="throws with the exit code and stderr on failure" name="WSL cache helpers.throws with the exit code and stderr on failure" time="0.2446" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="with -PassThru returns the exit code and output instead of throwing" name="WSL cache helpers.with -PassThru returns the exit code and output instead of throwing" time="0.2389" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="returns within the stream drain bound when a fake stream task never completes" name="WSL cache helpers.returns within the stream drain bound when a fake stream task never completes" time="5.054" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="throws with a stream-not-drained message when a failing exit leaves stderr incomplete" name="WSL cache helpers.throws with a stream-not-drained message when a failing exit leaves stderr incomplete" time="0.1335" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="disposes the process handle on both normal exit and timeout" name="WSL cache helpers.disposes the process handle on both normal exit and timeout" time="0.0566" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="passes each -ArgumentList element untouched, including spaces, pipes, semicolons, and quotes" name="WSL cache helpers.passes each -ArgumentList element untouched, including spaces, pipes, semicolons, and quotes" time="0.3014" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="refuses combining -Arguments and -ArgumentList" name="WSL cache helpers.refuses combining -Arguments and -ArgumentList" time="0.0193" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="kills and throws when the process outlives the timeout" name="WSL cache helpers.kills and throws when the process outlives the timeout" time="2.0576" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="runs WSL commands as root in the configured distro" name="WSL cache helpers.runs WSL commands as root in the configured distro" time="0.0599" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="lists the largest processes by working set" name="WSL cache helpers.lists the largest processes by working set" time="0.0475" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+        </results>
+      </test-suite>
+      <test-suite type="TestFixture" name="E:\AI\_worktrees\waf-watchdog\tests\Loop.Tests.ps1" executed="True" result="Success" success="True" time="4.4846" asserts="0" description="E:\AI\_worktrees\waf-watchdog\tests\Loop.Tests.ps1">
+        <results>
+          <test-suite type="TestFixture" name="Invoke-WatchdogLoop" executed="True" result="Success" success="True" time="3.6245" asserts="0" description="Invoke-WatchdogLoop">
+            <results>
+              <test-case description="logs a normal sample and stops cleanly on the STOP file" name="Invoke-WatchdogLoop.logs a normal sample and stops cleanly on the STOP file" time="0.2003" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="kills only the guarded interpreter on a breach and leaves a TRIPPED sentinel" name="Invoke-WatchdogLoop.kills only the guarded interpreter on a breach and leaves a TRIPPED sentinel" time="0.1711" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="kills a matching WSL process when the distro is already running" name="Invoke-WatchdogLoop.kills a matching WSL process when the distro is already running" time="0.1279" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="passes a WslKillPattern with pipes, semicolons, spaces, and quotes directly via --exec as a single argument" name="Invoke-WatchdogLoop.passes a WslKillPattern with pipes, semicolons, spaces, and quotes directly via --exec as a single argument" time="0.109" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="places -- before WslKillPattern so a leading-dash pattern cannot be parsed as a pkill option" name="Invoke-WatchdogLoop.places -- before WslKillPattern so a leading-dash pattern cannot be parsed as a pkill option" time="0.0813" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="skips both Windows and WSL kills in Invoke-WatchdogLoop without consent (including non-boolean AllowKill)" name="Invoke-WatchdogLoop.skips both Windows and WSL kills in Invoke-WatchdogLoop without consent (including non-boolean AllowKill)" time="0.1363" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="refreshes the heartbeat around slow WSL calls so heartbeat age stays below StaleSec" name="Invoke-WatchdogLoop.refreshes the heartbeat around slow WSL calls so heartbeat age stays below StaleSec" time="0.1504" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="names a breach with no killable target as a gap, not a success" name="Invoke-WatchdogLoop.names a breach with no killable target as a gap, not a success" time="0.1083" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="skips WSL pkill and logs a short reason when checking the distro throws" name="Invoke-WatchdogLoop.skips WSL pkill and logs a short reason when checking the distro throws" time="0.0778" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="treats WSL pkill exit 1 as no match and records NO_TARGET" name="Invoke-WatchdogLoop.treats WSL pkill exit 1 as no match and records NO_TARGET" time="0.0995" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="records wsl pkill timeout and keeps the loop running" name="Invoke-WatchdogLoop.records wsl pkill timeout and keeps the loop running" time="0.088" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="records wsl pkill failure reason and keeps the loop running" name="Invoke-WatchdogLoop.records wsl pkill failure reason and keeps the loop running" time="0.086" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="says so when there is nothing to kill and no WSL pattern" name="Invoke-WatchdogLoop.says so when there is nothing to kill and no WSL pattern" time="0.0768" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="records a bad GPU sample as sample_error and keeps running" name="Invoke-WatchdogLoop.records a bad GPU sample as sample_error and keeps running" time="0.0725" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="skips a locked heartbeat write instead of dying (2026-08-25)" name="Invoke-WatchdogLoop.skips a locked heartbeat write instead of dying (2026-08-25)" time="0.0774" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="records the first-line exception message when heartbeat write fails for another reason" name="Invoke-WatchdogLoop.records the first-line exception message when heartbeat write fails for another reason" time="0.1122" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="writes a valid UTC heartbeat atomically and leaves no leftover .tmp.* file" name="Invoke-WatchdogLoop.writes a valid UTC heartbeat atomically and leaves no leftover .tmp.* file" time="0.0357" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="cleans up its temp file in finally when File::Move fails and the loop carries on" name="Invoke-WatchdogLoop.cleans up its temp file in finally when File::Move fails and the loop carries on" time="0.0805" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="writes _watchdog_DEAD when the loop dies any other way than the STOP file" name="Invoke-WatchdogLoop.writes _watchdog_DEAD when the loop dies any other way than the STOP file" time="0.0569" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="uses filtered CIM property projections and accounts for elapsed sample time before sleeping" name="Invoke-WatchdogLoop.uses filtered CIM property projections and accounts for elapsed sample time before sleeping" time="0.2675" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="clamps sleep to 0 ms and logs sample_error when a hung nvidia-smi probe times out" name="Invoke-WatchdogLoop.clamps sleep to 0 ms and logs sample_error when a hung nvidia-smi probe times out" time="1.1299" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="matches and kills non-python configured target executables on breach" name="Invoke-WatchdogLoop.matches and kills non-python configured target executables on breach" time="0.0952" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="does not mask Stop-Process failures and writes NO_TARGET when all kills fail" name="Invoke-WatchdogLoop.does not mask Stop-Process failures and writes NO_TARGET when all kills fail" time="0.0859" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="records both succeeded and failed PIDs on partial Stop-Process failure" name="Invoke-WatchdogLoop.records both succeeded and failed PIDs on partial Stop-Process failure" time="0.0794" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="watchdog-loop.ps1 consent and detect-only mode" executed="True" result="Success" success="True" time="4.2218" asserts="0" description="watchdog-loop.ps1 consent and detect-only mode">
+            <results>
+              <test-case description="starts and produces a live heartbeat when AllowKill = $false in config" name="watchdog-loop.ps1 consent and detect-only mode.starts and produces a live heartbeat when AllowKill = $false in config" time="0.2034" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="runs in detect-only mode without consent: kills nothing, logs kill skipped: no consent, and keeps looping" name="watchdog-loop.ps1 consent and detect-only mode.runs in detect-only mode without consent: kills nothing, logs kill skipped: no consent, and keeps looping" time="0.1584" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="kills guarded targets when -AllowKill flag is forwarded even with AllowKill = $false in config" name="watchdog-loop.ps1 consent and detect-only mode.kills guarded targets when -AllowKill flag is forwarded even with AllowKill = $false in config" time="0.1242" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="kills guarded targets when AllowKill = $true in config without -AllowKill flag" name="watchdog-loop.ps1 consent and detect-only mode.kills guarded targets when AllowKill = $true in config without -AllowKill flag" time="0.1066" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+        </results>
+      </test-suite>
+    </results>
+  </test-suite>
+</test-results>
