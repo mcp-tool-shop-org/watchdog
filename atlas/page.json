@@ -18,31 +18,61 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 1,
       "assigned": 0,
-      "changed": 12,
+      "changed": 2,
       "moved": 0,
-      "parts": 6,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "ci's push trigger now also names `PSScriptAnalyzerSettings.psd1`.",
+        "sentence": "ci now also runs tests/site-a11y.test.mjs.",
         "subjects": [
-          ".github/workflows/ci.yml"
+          ".github/workflows/ci.yml",
+          "tests/site-a11y.test.mjs"
         ]
       },
       {
+        "kind": "landing",
+        "sentence": ".github/workflows/ci.yml is now read by tests/site-a11y.test.mjs.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tests/site-a11y.test.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/__nonexistent_dist_for_test__ is now read by tests/site-a11y.test.mjs.",
+        "subjects": [
+          "site/__nonexistent_dist_for_test__",
+          "tests/site-a11y.test.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/astro.config.mjs is now read by tests/site-a11y.test.mjs.",
+        "subjects": [
+          "site/astro.config.mjs",
+          "tests/site-a11y.test.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 2 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "2 files added and 12 changed content, across 6 parts.",
+        "sentence": "1 file added and 2 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "04fcfe0dd37fc773ec2a1df33a2e445229b8977f",
-      "generatedAt": "2027-01-02T03:29:37.297Z"
+      "commit": "1093728ff9314932e5f4bb044b585c8c45b751a1",
+      "generatedAt": "2027-01-02T13:20:56.539Z"
     },
     "unchanged": false
   },
@@ -51,9 +81,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "1093728ff9314932e5f4bb044b585c8c45b751a1",
+  "commit": "632e51498ada24a44ddfba1192ffecf9ef284294",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly PowerShell (43 files), Astro (3), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 3 doors; the busiest is ci, which reaches 3 parts. It deploys a site to GitHub Pages.",
+  "derived": "8 parts, mostly PowerShell (43 files), Astro (3), CSS (2), JavaScript (2) and TypeScript (2). Work enters through 3 doors; the busiest is ci, which reaches 4 parts. It deploys a site to GitHub Pages.",
   "doors": [
     {
       "checks": [
@@ -81,15 +111,21 @@
           "boundary": "src",
           "depth": 0,
           "files": 1
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 1
         }
       ],
       "runs": [
+        "tests/site-a11y.test.mjs",
         "verify.ps1",
         "site/astro.config.mjs",
         "site/src/"
       ],
-      "runsCount": 3,
-      "runsMore": 0,
+      "runsCount": 4,
+      "runsMore": 2,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -171,7 +207,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T13:20:56.539Z",
+  "generatedAt": "2027-01-02T15:17:49.874Z",
   "limits": [
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
@@ -192,10 +228,10 @@
   "sequences": [],
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [],
-  "startNote": "ci reaches the repository root (1 file), the site (7 files) and src (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.",
+  "startNote": "ci reaches the repository root (1 file), the site (7 files), src (1 file) and tests (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 19,
+  "testFiles": 20,
   "testedBy": {},
   "testedCodeParts": 0,
   "unnamedWrites": 0,

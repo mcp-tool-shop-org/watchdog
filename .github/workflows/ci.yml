@@ -50,6 +50,10 @@ jobs:
       - name: Build site
         working-directory: site
         run: npm run build
+      - name: Test built site (a11y)
+        env:
+          WATCHDOG_REQUIRE_SITE_DIST: '1'
+        run: node --test tests/site-a11y.test.mjs
       - name: Validate module manifest
         shell: pwsh
         run: Test-ModuleManifest -Path src/Watchdog/Watchdog.psd1 -ErrorAction Stop | Out-Null

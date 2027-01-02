@@ -40,7 +40,16 @@ if (project.trailingSlash === 'never') dataAttributes['data-strip-trailing-slash
 					<p>{Astro.locals.t('search.devWarning')}</p>
 				</div>
 			) : (
-				<div class="search-container"><div id="starlight__search" /></div>
+				<div class="search-container">
+					<div id="starlight__search" />
+					<div
+						class="sl-search-status"
+						role="status"
+						aria-live="polite"
+						aria-atomic="true"
+						data-search-status
+					/>
+				</div>
 			)}
 		</div>
 	</dialog>
@@ -77,19 +86,24 @@ if (project.trailingSlash === 'never') dataAttributes['data-strip-trailing-slash
 			const closeBtn = this.querySelector<HTMLButtonElement>('button[data-close-modal]')!;
 			const dialog = this.querySelector('dialog')!;
 			const dialogFrame = this.querySelector('.dialog-frame')!;
-			const searchRoot = this.querySelector('#starlight__search');
+			const searchRoot = this.querySelector<HTMLElement>('#starlight__search');
+			const statusRegion = this.querySelector<HTMLElement>('[data-search-status]');
 
-			if (searchRoot) {
-				const applyLiveRegionAttrs = () => {
-					for (const msg of searchRoot.querySelectorAll('.pagefind-ui__message')) {
-						if (msg.getAttribute('role') !== 'status') msg.setAttribute('role', 'status');
-						if (msg.getAttribute('aria-live') !== 'polite') msg.setAttribute('aria-live', 'polite');
-						if (msg.getAttribute('aria-atomic') !== 'true') msg.setAttribute('aria-atomic', 'true');
+			if (searchRoot && statusRegion) {
+				const syncSearchStatus = () => {
+					const message =
+						searchRoot.querySelector('.pagefind-ui__message')?.textContent?.trim() ?? '';
+					if (statusRegion.textContent !== message) {
+						statusRegion.textContent = message;
 					}
 				};
-				applyLiveRegionAttrs();
-				this.#liveRegionObserver = new MutationObserver(applyLiveRegionAttrs);
-				this.#liveRegionObserver.observe(searchRoot, { childList: true, subtree: true });
+				this.#liveRegionObserver = new MutationObserver(syncSearchStatus);
+				this.#liveRegionObserver.observe(searchRoot, {
+					childList: true,
+					subtree: true,
+					characterData: true,
+				});
+				syncSearchStatus();
 			}
 
 			/** Close the modal if a user clicks on a link or outside of the modal. */
@@ -121,6 +135,7 @@ if (project.trailingSlash === 'never') dataAttributes['data-strip-trailing-slash
 			dialog.addEventListener('close', () => {
 				document.body.toggleAttribute('data-search-modal-open', false);
 				window.removeEventListener('click', onClick);
+				if (statusRegion) statusRegion.textContent = '';
 			});
 
 			// Listen for `ctrl + k` and `cmd + k` keyboard shortcuts.
@@ -274,6 +289,19 @@ if (project.trailingSlash === 'never') dataAttributes['data-strip-trailing-slash
 			--pagefind-ui-border-width: 1px;
 			--pagefind-ui-tag: var(--sl-color-gray-5);
 			--sl-search-cancel-space: 5rem;
+		}
+
+		.sl-search-status {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			clip-path: inset(50%);
+			white-space: nowrap;
+			border: 0;
 		}
 
 		:root[data-theme='light'] #starlight__search {
